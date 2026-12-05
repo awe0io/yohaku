@@ -205,7 +205,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
       if (!errResponse) {
         return
       }
-      this.webhookRepository.updateEvent(webhookEvent.id, {
+      await this.webhookRepository.updateEvent(webhookEvent.id, {
         response: {
           headers: Object.fromEntries(errResponse.headers.entries()),
           data: errResponse._data ?? error.data,
@@ -253,7 +253,7 @@ const ALLOWED_PROTOCOLS = new Set(['http:', 'https:'])
 class WebhookTargetRejectedError extends Error {}
 
 // Range checks delegate to the shared SSRF guard (url-guard.ts) so the blocked
-// CIDR list has a single source of truth across webhook / link-avatar / agent-browser.
+// CIDR list has a single source of truth across webhook / link-avatar / open-graph.
 function isBlockedIP(rawIp: string): boolean {
   const zoneIdx = rawIp.indexOf('%')
   const ip = zoneIdx === -1 ? rawIp : rawIp.slice(0, zoneIdx)

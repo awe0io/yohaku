@@ -2,10 +2,6 @@
 
 set -euo pipefail
 
-# Chromium subprocess failures must not fill the application filesystem.
-# Opt in only when a bounded diagnostic destination has been provisioned.
-ulimit -S -c "${MX_CORE_DUMP_LIMIT:-0}"
-
 # Keep this entrypoint tiny:
 # - `apps/core/src/app.config.ts` already supports argv + env fallback.
 # - Here we only provide backward-compatible env aliases, a masked config summary,
@@ -63,10 +59,9 @@ parse_booleanish() {
   esac
 }
 
-mask_mongo_password() {
-  # mongodb://user:pass@host -> mongodb://user:************@host
-  # mongodb+srv://user:pass@host -> mongodb+srv://user:************@host
-  echo "${1:-}" | sed -E 's/(mongodb(\+srv)?:\/\/)([^:]+):([^@]+)@/\1\3:************@/'
+mask_pg_password() {
+  # postgres://user:pass@host -> postgres://user:************@host
+  echo "${1:-}" | sed -E 's/(postgres(ql)?:\/\/)([^:]+):([^@]+)@/\1\3:************@/'
 }
 
 mask_redis_password() {
@@ -118,32 +113,20 @@ log_kv "Listen Port" "${PORT:-2333}" "$(env_source PORT 2333)"
 log_kv "Allowed Origins" "${ALLOWED_ORIGINS:-localhost}" "$(env_source ALLOWED_ORIGINS localhost)"
 log_kv "Config Path" "${CONFIG:-NULL}" "$(env_source CONFIG NULL)"
 
-# Mongo summary (prefer connection strings if present)
-if [ -n "${MONGO_CONNECTION:-}" ]; then
-  log_kv "MongoDB" "$(mask_mongo_password "$MONGO_CONNECTION")" "env:MONGO_CONNECTION"
-elif [ -n "${DB_CONNECTION_STRING:-}" ]; then
-  log_kv "MongoDB" "$(mask_mongo_password "$DB_CONNECTION_STRING")" "env:DB_CONNECTION_STRING"
+# PostgreSQL summary (prefer connection strings if present)
+if [ -n "${PG_URL:-}" ]; then
+  log_kv "PostgreSQL" "$(mask_pg_password "$PG_URL")" "env:PG_URL"
+elif [ -n "${PG_CONNECTION_STRING:-}" ]; then
+  log_kv "PostgreSQL" "$(mask_pg_password "$PG_CONNECTION_STRING")" "env:PG_CONNECTION_STRING"
+elif [ -n "${DATABASE_URL:-}" ]; then
+  log_kv "PostgreSQL" "$(mask_pg_password "$DATABASE_URL")" "env:DATABASE_URL"
 else
-  mongo_db="${COLLECTION_NAME:-mx-space}"
-  mongo_host="${DB_HOST:-127.0.0.1}"
-  mongo_port="${DB_PORT:-27017}"
-  mongo_user="${DB_USER:-}"
-  mongo_pass="${DB_PASSWORD:-}"
-  mongo_options="${DB_OPTIONS:-}"
-
-  mongo_auth=""
-  if [ -n "$mongo_user" ] && [ -n "$mongo_pass" ]; then
-    mongo_auth="${mongo_user}:************@"
-  elif [ -n "$mongo_user" ]; then
-    mongo_auth="${mongo_user}@"
-  fi
-
-  mongo_uri="mongodb://${mongo_auth}${mongo_host}:${mongo_port}/${mongo_db}"
-  if [ -n "$mongo_options" ]; then
-    mongo_uri="${mongo_uri}?${mongo_options}"
-  fi
-
-  log_kv "MongoDB" "$mongo_uri" "env:DB_*"
+  pg_db="${PG_DATABASE:-mx_space}"
+  pg_host="${PG_HOST:-127.0.0.1}"
+  pg_port="${PG_PORT:-5432}"
+  pg_user="${PG_USER:-postgres}"
+  pg_auth="${pg_user}${PG_PASSWORD:+:************}@"
+  log_kv "PostgreSQL" "postgres://${pg_auth}${pg_host}:${pg_port}/${pg_db}" "env:PG_*"
 fi
 
 # Redis summary
@@ -226,5 +209,5 @@ else
   echo "Skipping auto-migrate (MX_AUTO_MIGRATE=${MX_AUTO_MIGRATE})"
 fi
 
-echo "Exec: browser supervisor -> node main.mjs ${*:-<none>}"
-exec node docker-browser-watchdog.mjs main.mjs "$@"
+echo "Exec: node main.mjs ${*:-<none>}"
+exec node main.mjs "$@"

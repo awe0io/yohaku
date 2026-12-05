@@ -18,6 +18,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
   mailOptions: {
     enable: false,
     provider: 'smtp',
+    fallbackProviders: [],
     from: '',
     smtp: {
       user: '',
@@ -28,6 +29,10 @@ export const generateDefaultConfig: () => IConfig = () => ({
     },
     resend: {
       apiKey: '',
+    },
+    cloudflare: {
+      accountId: '',
+      apiToken: '',
     },
     rateLimit: 10,
     retryCount: 3,
@@ -156,6 +161,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
         webpQuality: 75,
       },
     },
+    browserRun: { accountId: '', apiToken: '' },
     twelveData: { enabled: false, apiKey: '' },
     polygon: { enabled: false, apiKey: '' },
   },

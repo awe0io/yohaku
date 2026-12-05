@@ -2508,10 +2508,31 @@ export const zhCN = {
   'settings.schema.imageStorageOptions.secretId.title': '访问密钥 ID',
   'settings.schema.imageStorageOptions.secretKey.title': '访问密钥',
   'settings.schema.imageStorageOptions.title': '图片存储',
+  'settings.schema.mailOptions.cloudflare.accountId.title': '账户 ID',
+  'settings.schema.mailOptions.cloudflare.apiToken.description':
+    '需具备 Email Sending: Edit 权限的 API 令牌',
+  'settings.schema.mailOptions.cloudflare.apiToken.title': 'API 令牌',
+  'settings.schema.mailOptions.cloudflare.createApiToken.actionLabel':
+    '打开 Cloudflare',
+  'settings.schema.mailOptions.cloudflare.createApiToken.description':
+    '打开 Cloudflare 控制台并预选 Email Sending - Edit 权限，将生成的令牌粘贴到上方。',
+  'settings.schema.mailOptions.cloudflare.createApiToken.title':
+    '创建 API 令牌',
+  'settings.schema.mailOptions.cloudflare.title':
+    'Cloudflare Email Sending 配置',
   'settings.schema.mailOptions.enable.title': '启用邮件通知',
+  'settings.schema.mailOptions.fallbackProviders.description':
+    '主服务商发送失败时，按勾选顺序依次尝试。勾选主服务商本身会被跳过；所选服务商须已配置完整。',
+  'settings.schema.mailOptions.fallbackProviders.option.cloudflare':
+    'Cloudflare Email Sending',
+  'settings.schema.mailOptions.fallbackProviders.option.resend': 'Resend',
+  'settings.schema.mailOptions.fallbackProviders.option.smtp': 'SMTP',
+  'settings.schema.mailOptions.fallbackProviders.title': '备用服务商',
   'settings.schema.mailOptions.from.description':
-    'Resend 必填；SMTP 可选（留空时默认使用 SMTP 用户名）',
+    'Resend 与 Cloudflare 必填（须使用已在 Email Sending 中接入的域名）；SMTP 可选（留空时默认使用 SMTP 用户名）',
   'settings.schema.mailOptions.from.title': '发件人邮箱地址',
+  'settings.schema.mailOptions.provider.option.cloudflare':
+    'Cloudflare Email Sending',
   'settings.schema.mailOptions.provider.option.resend': 'Resend',
   'settings.schema.mailOptions.provider.option.smtp': 'SMTP',
   'settings.schema.mailOptions.provider.title': '邮件服务商',
@@ -2576,14 +2597,28 @@ export const zhCN = {
     'API 密钥',
   'settings.schema.thirdPartyServiceIntegration.polygon.enabled.title': '启用',
   'settings.schema.thirdPartyServiceIntegration.polygon.title': 'Polygon.io',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.accountId.title':
+    '账户 ID',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.description':
+    '具有 Browser Run - Edit 权限的自定义 API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.title':
+    'API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.actionLabel':
+    '前往 Cloudflare',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.description':
+    '打开 Cloudflare 控制台并预选 Browser Run - Edit 权限，创建后将 token 粘贴到上方。',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.title':
+    '创建 API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.title':
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     '为未由专用服务商处理的 URL 获取 Open Graph / oEmbed 元数据，作为链接卡片的回退',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
     '启用',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.description':
-    '默认使用 HTTP 请求。受 Cloudflare 保护或反爬的网站可改用浏览器模式，通过 Docker 内置 Chromium 渲染；浏览器模式更慢且资源开销更高。',
+    '默认使用 HTTP 请求。依赖 JS 渲染或有反爬的网站可改用浏览器模式，通过 Cloudflare Browser Run 渲染（需先在 Cloudflare Browser Run 中配置）；浏览器模式更慢，且由 Cloudflare 按浏览器时长计费。',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.browser':
-    '无头浏览器（agent-browser）',
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.fetch':
     'HTTP 请求',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.title':
@@ -2615,7 +2650,7 @@ export const zhCN = {
   'settings.schema.thirdPartyServiceIntegration.openGraph.screenshot.webpQuality.title':
     'WebP 质量',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.description':
-    '获取模式默认 8000 毫秒，浏览器模式默认 25000 毫秒。范围 1000-60000',
+    '获取模式默认 8000 毫秒，浏览器模式至少 25000 毫秒。范围 1000-60000',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.title':
     '获取超时（毫秒）',
   'settings.schema.thirdPartyServiceIntegration.openGraph.title':

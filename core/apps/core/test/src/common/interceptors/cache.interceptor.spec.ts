@@ -1,6 +1,11 @@
+import { CacheKey, CacheTTL } from '@nestjs/cache-manager'
 import type { CallHandler, ExecutionContext } from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
 import { firstValueFrom, of } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { RequestContext } from '~/common/contexts/request.context'
+import { HTTPDecorators } from '~/common/decorators/http.decorator'
 
 vi.mock('~/global/env.global', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/global/env.global')>()
@@ -12,18 +17,18 @@ const { HttpCacheInterceptor } =
   await import('~/common/interceptors/cache.interceptor')
 
 interface FakeReply {
-  raw: { statusCode: number }
+  statusCode: number
   headers: Record<string, string>
-  header: (name: string, value: string) => void
+  set: (name: string, value: string) => void
   getHeader: (name: string) => string | undefined
 }
 
 const createReply = (): FakeReply => {
   const headers: Record<string, string> = {}
   return {
-    raw: { statusCode: 200 },
+    statusCode: 200,
     headers,
-    header(name, value) {
+    set(name, value) {
       headers[name] = value
     },
     getHeader(name) {
@@ -54,7 +59,7 @@ const createInterceptor = (store: Map<string, unknown>) => {
       store.set(key, value)
     }),
   }
-  const reflector = { get: vi.fn(() => undefined) }
+  const reflector = new Reflector()
   const httpAdapterHost = {
     httpAdapter: { getRequestMethod: () => 'GET' },
   }
@@ -85,6 +90,58 @@ describe('HttpCacheInterceptor entitlement-keyed caching', () => {
 
   afterEach(() => {
     REDIS.disableApiCache = originalDisableApiCache
+  })
+
+  it.each([undefined, { data: 'stale JSON' }])(
+    'leaves raw responses with their controller and never reads or writes shared JSON cache (%j)',
+    async (cached) => {
+      class RawController {
+        @HTTPDecorators.RawResponse
+        serve() {}
+      }
+      const store = new Map<string, unknown>([
+        ['mx-api-cache:/posts/paywalled-post', cached],
+      ])
+      const { interceptor, cacheManager } = createInterceptor(store)
+      const reply = createReply()
+      const context = createContext(baseRequest(), reply)
+      vi.spyOn(context, 'getHandler').mockReturnValue(
+        RawController.prototype.serve,
+      )
+
+      const result = await firstValueFrom(
+        await interceptor.intercept(context, createHandler(reply)),
+      )
+
+      expect(result).toBe(reply)
+      expect(cacheManager.get).not.toHaveBeenCalled()
+      expect(cacheManager.set).not.toHaveBeenCalled()
+      expect(reply.headers).toEqual({})
+    },
+  )
+
+  it('marks a raw response to an identified request as private without touching shared cache', async () => {
+    class RawController {
+      @HTTPDecorators.RawResponse
+      serve() {}
+    }
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(baseRequest({ hasAdminAccess: true }), reply)
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      RawController.prototype.serve,
+    )
+
+    await firstValueFrom(
+      await interceptor.intercept(context, createHandler(reply)),
+    )
+
+    expect(cacheManager.get).not.toHaveBeenCalled()
+    expect(cacheManager.set).not.toHaveBeenCalled()
+    expect(reply.headers['cache-control']).toBe(
+      'private, max-age=0, no-cache, no-store, must-revalidate',
+    )
   })
 
   it('never writes an entitled member response to the shared cache and sends private cache-control', async () => {
@@ -258,5 +315,100 @@ describe('HttpCacheInterceptor entitlement-keyed caching', () => {
     expect(cacheManager.get).not.toHaveBeenCalled()
     expect(cacheManager.set).not.toHaveBeenCalled()
     expect(reply.headers['cache-control']).toContain('private')
+  })
+
+  it('does not cache @RawResponse handlers that only declare @CacheTTL without an explicit @CacheKey', async () => {
+    class RenderController {
+      @HTTPDecorators.RawResponse
+      @CacheTTL(3600)
+      renderArticle() {}
+    }
+
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(
+      baseRequest({ url: '/render/markdown/123' }),
+      reply,
+    )
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      RenderController.prototype.renderArticle,
+    )
+    vi.spyOn(context, 'getClass').mockReturnValue(RenderController)
+
+    const result = await firstValueFrom(
+      (await interceptor.intercept(
+        context,
+        createHandler('<html>article</html>'),
+      )) as any,
+    )
+
+    expect(result).toBe('<html>article</html>')
+    expect(cacheManager.get).not.toHaveBeenCalled()
+    expect(cacheManager.set).not.toHaveBeenCalled()
+  })
+
+  it('caches string responses on @RawResponse handlers that explicitly declare @CacheKey (INV-10b)', async () => {
+    class CachedRawController {
+      @HTTPDecorators.RawResponse
+      @CacheKey('rss-xml')
+      @CacheTTL(3600)
+      serve() {}
+    }
+
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(baseRequest({ url: '/feed' }), reply)
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      CachedRawController.prototype.serve,
+    )
+
+    const first = await firstValueFrom(
+      (await interceptor.intercept(
+        context,
+        createHandler('<rss>fresh</rss>'),
+      )) as any,
+    )
+    expect(first).toBe('<rss>fresh</rss>')
+    expect(cacheManager.set).toHaveBeenCalledWith(
+      'rss-xml',
+      '<rss>fresh</rss>',
+      3_600_000,
+    )
+
+    const secondHandler = vi.fn(() => of('<rss>should-not-run</rss>'))
+    const second = await firstValueFrom(
+      (await interceptor.intercept(context, { handle: secondHandler })) as any,
+    )
+    expect(second).toBe('<rss>fresh</rss>')
+    expect(secondHandler).not.toHaveBeenCalled()
+  })
+
+  it('partitions cache keys by RequestContext language even without withQuery (INV-10a)', async () => {
+    const store = new Map<string, unknown>()
+    const { interceptor } = createInterceptor(store)
+
+    const runWithLang = async (lang: string, payload: unknown) => {
+      const req = baseRequest({ url: '/posts/123' })
+      const ctx = new RequestContext(req as any, createReply() as any)
+      ctx.lang = lang
+      return RequestContext.run(ctx, async () =>
+        firstValueFrom(
+          (await interceptor.intercept(
+            createContext(req, createReply()),
+            createHandler(payload),
+          )) as any,
+        ),
+      )
+    }
+
+    const ja = await runWithLang('ja', { data: { title: '日本語' } })
+    const en = await runWithLang('en', { data: { title: 'English' } })
+
+    expect(ja).toEqual({ data: { title: '日本語' } })
+    expect(en).toEqual({ data: { title: 'English' } })
+    expect(store.has('mx-api-cache:/posts/123#ja')).toBe(true)
+    expect(store.has('mx-api-cache:/posts/123#en')).toBe(true)
   })
 })

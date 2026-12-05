@@ -13,7 +13,7 @@ export class ReaderAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = getNestExecutionContextRequest(context)
 
-    const session = await this.authService.getSessionUser(request.raw)
+    const session = await this.authService.getSessionUser(request)
     const user = session?.user as SessionUser | undefined
 
     if (!user?.id) {
@@ -24,21 +24,13 @@ export class ReaderAuthGuard implements CanActivate {
       throw createAppException(AppErrorCode.AUTH_NOT_LOGGED_IN)
     }
 
+    const hasAdminAccess = user.role === 'owner'
     request.user = user
     request.readerId = user.id
-    request.isAuthenticated = true
+    request.isAuthenticated = hasAdminAccess
     request.hasReaderIdentity = true
-    request.hasAdminAccess = user.role === 'owner'
+    request.hasAdminAccess = hasAdminAccess
     request.isGuest = false
-
-    Object.assign(request.raw, {
-      user,
-      readerId: user.id,
-      isAuthenticated: true,
-      hasReaderIdentity: true,
-      hasAdminAccess: user.role === 'owner',
-      isGuest: false,
-    })
 
     return true
   }

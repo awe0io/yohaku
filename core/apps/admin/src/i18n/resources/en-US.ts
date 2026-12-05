@@ -2649,10 +2649,31 @@ export const enUS = {
   'settings.schema.imageStorageOptions.secretId.title': 'Access Key ID',
   'settings.schema.imageStorageOptions.secretKey.title': 'Secret access key',
   'settings.schema.imageStorageOptions.title': 'Image storage',
+  'settings.schema.mailOptions.cloudflare.accountId.title': 'Account ID',
+  'settings.schema.mailOptions.cloudflare.apiToken.description':
+    'API token with the Email Sending: Edit permission',
+  'settings.schema.mailOptions.cloudflare.apiToken.title': 'API token',
+  'settings.schema.mailOptions.cloudflare.createApiToken.actionLabel':
+    'Open Cloudflare',
+  'settings.schema.mailOptions.cloudflare.createApiToken.description':
+    'Opens the Cloudflare dashboard with the Email Sending - Edit permission preselected. Paste the created token above.',
+  'settings.schema.mailOptions.cloudflare.createApiToken.title':
+    'Create API token',
+  'settings.schema.mailOptions.cloudflare.title':
+    'Cloudflare Email Sending configuration',
   'settings.schema.mailOptions.enable.title': 'Enable email notifications',
+  'settings.schema.mailOptions.fallbackProviders.description':
+    'Tried in the selected order when the primary provider fails to send. The primary provider is skipped if selected; each selected provider must be fully configured.',
+  'settings.schema.mailOptions.fallbackProviders.option.cloudflare':
+    'Cloudflare Email Sending',
+  'settings.schema.mailOptions.fallbackProviders.option.resend': 'Resend',
+  'settings.schema.mailOptions.fallbackProviders.option.smtp': 'SMTP',
+  'settings.schema.mailOptions.fallbackProviders.title': 'Fallback providers',
   'settings.schema.mailOptions.from.description':
-    'Required for Resend; optional for SMTP (defaults to the SMTP username if omitted)',
+    'Required for Resend and Cloudflare (must use a domain onboarded to Email Sending); optional for SMTP (defaults to the SMTP username if omitted)',
   'settings.schema.mailOptions.from.title': 'Sender email address',
+  'settings.schema.mailOptions.provider.option.cloudflare':
+    'Cloudflare Email Sending',
   'settings.schema.mailOptions.provider.option.resend': 'Resend',
   'settings.schema.mailOptions.provider.option.smtp': 'SMTP',
   'settings.schema.mailOptions.provider.title': 'Email provider',
@@ -2722,14 +2743,28 @@ export const enUS = {
   'settings.schema.thirdPartyServiceIntegration.polygon.enabled.title':
     'Enabled',
   'settings.schema.thirdPartyServiceIntegration.polygon.title': 'Polygon.io',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.accountId.title':
+    'Account ID',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.description':
+    'Custom API token with the Browser Run - Edit permission',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.title':
+    'API token',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.actionLabel':
+    'Open Cloudflare',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.description':
+    'Opens the Cloudflare dashboard with the Browser Run - Edit permission preselected. Paste the created token above.',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.title':
+    'Create API token',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.title':
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     'Fetches Open Graph / oEmbed metadata as a link card fallback for URLs not handled by a dedicated provider',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
     'Enabled',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.description':
-    'Defaults to HTTP fetch. For Cloudflare-protected or anti-bot sites, switch to browser mode to render via the chromium bundled in Docker. Browser mode is slower and more expensive.',
+    'Defaults to HTTP fetch. For JS-rendered or anti-bot sites, switch to browser mode to render via Cloudflare Browser Run (configure it under Cloudflare Browser Run first). Browser mode is slower and billed by Cloudflare per browser hour.',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.browser':
-    'Headless browser (agent-browser)',
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.fetch':
     'HTTP fetch',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.title':
@@ -2761,7 +2796,7 @@ export const enUS = {
   'settings.schema.thirdPartyServiceIntegration.openGraph.screenshot.webpQuality.title':
     'WebP quality',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.description':
-    'Defaults to 8000 in fetch mode and 25000 in browser mode. Range 1000-60000',
+    'Defaults to 8000 in fetch mode. Browser mode uses at least 25000. Range 1000-60000',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.title':
     'Fetch timeout (milliseconds)',
   'settings.schema.thirdPartyServiceIntegration.openGraph.title':

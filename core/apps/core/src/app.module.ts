@@ -9,6 +9,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 
 import { AppController } from './app.controller'
 import { AppExceptionFilter } from './common/filters/app-exception.filter'
+import { DemoGuard } from './common/guards/demo.guard'
 import { RolesGuard } from './common/guards/roles.guard'
 import { SpiderGuard } from './common/guards/spider.guard'
 import { ExtendThrottlerGuard } from './common/guards/throttler.guard'
@@ -18,7 +19,6 @@ import { DbQueryInterceptor } from './common/interceptors/db-query.interceptor'
 import { IdempotenceInterceptor } from './common/interceptors/idempotence.interceptor'
 import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { RequestContextMiddleware } from './common/middlewares/request-context.middleware'
-import { AppMigrationsModule } from './database/app-migrations/app-migrations.module'
 import { AckModule } from './modules/ack/ack.module'
 import { ActivityModule } from './modules/activity/activity.module'
 import { AggregateModule } from './modules/aggregate/aggregate.module'
@@ -73,7 +73,7 @@ import { TaskModule } from './modules/task/task.module'
 import { TopicModule } from './modules/topic/topic.module'
 import { UpdateModule } from './modules/update/update.module'
 import { WebhookModule } from './modules/webhook/webhook.module'
-import { AgentBrowserModule } from './processors/agent-browser/agent-browser.module'
+import { BrowserRunModule } from './processors/browser-run/browser-run.module'
 import { DatabaseModule } from './processors/database/database.module'
 import { GatewayModule } from './processors/gateway/gateway.module'
 import { HelperModule } from './processors/helper/helper.module'
@@ -86,7 +86,6 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
   imports: [
     PrettyLoggerModule,
     DatabaseModule,
-    AppMigrationsModule,
     RedisModule,
     TaskQueueModule,
 
@@ -147,7 +146,7 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
     RenderEjsModule,
     // end biz
 
-    AgentBrowserModule,
+    BrowserRunModule,
     GatewayModule,
     HelperModule,
 
@@ -191,6 +190,10 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
     {
       provide: APP_GUARD,
       useClass: SpiderGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: DemoGuard,
     },
     {
       provide: APP_GUARD,

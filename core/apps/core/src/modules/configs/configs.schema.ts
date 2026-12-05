@@ -76,26 +76,65 @@ const ResendConfigSchema = withMeta(
   },
 )
 
+const CloudflareMailConfigSchema = withMeta(
+  z
+    .object({
+      accountId: field.halfGrid(z.string().optional(), 'Account ID'),
+      apiToken: field.passwordHalfGrid(z.string().optional(), 'API Token', {
+        description: 'API token with the Email Sending: Edit permission',
+      }),
+      createApiToken: field.action(
+        'Create API token',
+        'create-email-sending-token',
+        {
+          description:
+            'Opens the Cloudflare dashboard with the Email Sending - Edit permission preselected. Paste the created token above.',
+          actionLabel: 'Open Cloudflare',
+        },
+      ),
+    })
+    .optional(),
+  {
+    title: 'Cloudflare Email Sending configuration',
+    'ui:options': { showWhen: { provider: 'cloudflare' } },
+  },
+)
+
+const MailProviderSchema = z.enum(['smtp', 'resend', 'cloudflare'])
+
+const MAIL_PROVIDER_OPTIONS = [
+  { label: 'SMTP', value: 'smtp' },
+  { label: 'Resend', value: 'resend' },
+  { label: 'Cloudflare Email Sending', value: 'cloudflare' },
+]
+
 export const MailOptionsSchema = section('Email notifications', {
   enable: field.toggle(z.boolean().optional(), 'Enable email notifications'),
   provider: field.select(
-    z.enum(['smtp', 'resend']).optional(),
+    MailProviderSchema.optional(),
     'Email provider',
-    [
-      { label: 'SMTP', value: 'smtp' },
-      { label: 'Resend', value: 'resend' },
-    ],
+    MAIL_PROVIDER_OPTIONS,
+  ),
+  fallbackProviders: field.multiSelect(
+    z.array(MailProviderSchema).optional(),
+    'Fallback providers',
+    MAIL_PROVIDER_OPTIONS,
+    {
+      description:
+        'Tried in the selected order when the primary provider fails to send. The primary provider is skipped if selected; each selected provider must be fully configured.',
+    },
   ),
   from: field.halfGrid(
     z.email().optional().or(z.literal('')),
     'Sender email address',
     {
       description:
-        'Required for Resend; optional for SMTP (defaults to the SMTP username if omitted)',
+        'Required for Resend and Cloudflare (must use a domain onboarded to Email Sending); optional for SMTP (defaults to the SMTP username if omitted)',
     },
   ),
   smtp: SmtpConfigSchema,
   resend: ResendConfigSchema,
+  cloudflare: CloudflareMailConfigSchema,
   rateLimit: field.number(
     z.preprocess(
       (val) => (val ? Number(val) : val),
@@ -645,11 +684,11 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
     'Fetch mode',
     [
       { label: 'HTTP fetch', value: 'fetch' },
-      { label: 'Headless browser (agent-browser)', value: 'browser' },
+      { label: 'Cloudflare Browser Run', value: 'browser' },
     ],
     {
       description:
-        'Defaults to HTTP fetch. For Cloudflare-protected or anti-bot sites, switch to browser mode to render via the chromium bundled in Docker. Browser mode is slower and more expensive.',
+        'Defaults to HTTP fetch. For JS-rendered or anti-bot sites, switch to browser mode to render via Cloudflare Browser Run (configure it under Cloudflare Browser Run first). Browser mode is slower and billed by Cloudflare per browser hour.',
     },
   ),
   timeoutMs: field.number(
@@ -661,7 +700,7 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
     'Fetch timeout (milliseconds)',
     {
       description:
-        'Defaults to 8000 in fetch mode and 25000 in browser mode. Range 1000-60000',
+        'Defaults to 8000 in fetch mode. Browser mode uses at least 25000. Range 1000-60000',
     },
   ),
   maxBodyBytes: field.number(
@@ -734,6 +773,18 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
   }).optional(),
 })
 
+const BrowserRunIntegrationSchema = section('Cloudflare Browser Run', {
+  accountId: field.plain(z.string().optional(), 'Account ID'),
+  apiToken: field.password(z.string().optional(), 'API Token', {
+    description: 'Custom API token with the Browser Run - Edit permission',
+  }),
+  createApiToken: field.action('Create API token', 'create-browser-run-token', {
+    description:
+      'Opens the Cloudflare dashboard with the Browser Run - Edit permission preselected. Paste the created token above.',
+    actionLabel: 'Open Cloudflare',
+  }),
+})
+
 export const ThirdPartyServiceIntegrationSchema = section(
   'Third-party integrations',
   {
@@ -746,6 +797,7 @@ export const ThirdPartyServiceIntegrationSchema = section(
     neteaseMusic: NeteaseMusicIntegrationSchema.optional(),
     qqMusic: QQMusicIntegrationSchema.optional(),
     openGraph: OpenGraphIntegrationSchema.optional(),
+    browserRun: BrowserRunIntegrationSchema.optional(),
     twelveData: TwelveDataIntegrationSchema.optional(),
     polygon: PolygonIntegrationSchema.optional(),
   },

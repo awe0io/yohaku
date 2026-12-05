@@ -22,40 +22,53 @@ export class RolesGuard extends AuthGuard implements CanActivate {
     }
 
     const request = this.getRequest(context)
-    let hasAdminAccess = false
+    let session: Awaited<ReturnType<AuthService['getSessionUser']>> = null
+    let sessionFailed = false
     try {
-      await super.canActivate(context)
-      hasAdminAccess = true
+      session = await this.authService.getSessionUser(request)
     } catch {
-      // Reader sessions can still authorize routes after owner authentication fails.
+      sessionFailed = true
     }
 
-    const session = await this.authService.getSessionUser(request.raw)
+    let hasAdminAccess = false
+    if (session?.user?.role === 'owner') {
+      this.attachUserAndToken(
+        request,
+        session.user as any,
+        session.session?.token || '',
+      )
+      hasAdminAccess = true
+    } else if (
+      this.authService.getApiKeyFromRequest({ headers: request.headers })
+    ) {
+      try {
+        await super.canActivate(context)
+        hasAdminAccess = true
+      } catch {
+        // Reader sessions can still authorize routes after owner authentication fails.
+      }
+    }
+
+    if (sessionFailed) {
+      session = await this.authService.getSessionUser(request)
+    }
+
     const readerId = session?.user?.id || request.user?.id
     const authProvider = session?.provider
     const hasReaderIdentity = !!readerId
 
     if (readerId) {
       request.readerId = readerId
-      Object.assign(request.raw, { readerId })
     }
 
     if (authProvider) {
       request.authProvider = authProvider
-      Object.assign(request.raw, { authProvider })
     }
 
     request.hasAdminAccess = hasAdminAccess
     request.hasReaderIdentity = hasReaderIdentity
     request.isGuest = !hasReaderIdentity
     request.isAuthenticated = hasAdminAccess
-
-    Object.assign(request.raw, {
-      hasAdminAccess,
-      hasReaderIdentity,
-      isGuest: !hasReaderIdentity,
-      isAuthenticated: hasAdminAccess,
-    })
 
     return true
   }
