@@ -11,6 +11,17 @@ export default defineConfig({
     'react-native-gesture-handler',
     'react-native-screens',
     'react-native-safe-area-context',
+    // Native modules must match the Expo SDK's bundledNativeModules; bump them
+    // together with the expo package (verify with expo-doctor).
+    'react-native-reanimated',
+    'react-native-worklets',
+    // pnpm-workspace.yaml overrides pin the whole lexical stack (0.54.0, the
+    // @haklex 0.71 peer floor); update both overrides and manifests together.
+    'lexical',
+    '/@lexical/',
+    // pnpm-workspace.yaml overrides pin @types/react to a single version; bump
+    // the override and this entry together.
+    '@types/react',
     // Yohaku carries a ~370-line native iOS patch (code-block header strip).
     // Upstream 1.1.x renamed/moved those files, so the patch no longer applies;
     // re-target it by hand before bumping past 1.0.2.
@@ -31,7 +42,14 @@ export default defineConfig({
   // run `npm install` or `yarn install` right after bumping
   install: true,
   // ignore paths for looking for package.json in monorepo
-  ignorePaths: ['**/node_modules/**', '**/test/**'],
+  // (.build holds read-only SwiftPM checkouts inside yohaku-oss's iOS module)
+  ignorePaths: [
+    '**/node_modules/**',
+    '**/test/**',
+    '**/.build/**',
+    '**/.pnpm-store/**',
+    '**/DerivedData/**',
+  ],
   // override with different bumping mode for each package
   packageMode: {
     typescript: 'major',

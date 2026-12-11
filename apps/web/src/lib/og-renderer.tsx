@@ -120,84 +120,78 @@ export async function renderOg(
   locale?: string,
 ): Promise<Response> {
   try {
-    const aggregation =
-      await apiClient.aggregate.getAggregateData<AppThemeConfig>('yohaku')
-
-    const messages =
+    const messagesPromise =
       locale &&
       locale !== defaultLocale &&
       messagesMap[locale as keyof typeof messagesMap]
-        ? await messagesMap[locale as keyof typeof messagesMap]()
-        : zhMessages
+        ? messagesMap[locale as keyof typeof messagesMap]()
+        : Promise.resolve(zhMessages)
 
-    let document: {
-      title: string
-      subtitle: string
-      meta: any
-      id: string
-      created?: string
-      isTranslated?: boolean
-      sourceLang?: string
-    }
+    const documentPromise = (async () => {
+      switch (target.type) {
+        case 'post': {
+          const { category, slug } = target
+          const r = await apiClient.post.getPost(
+            category,
+            slug,
+            locale ? { lang: locale } : undefined,
+          )
+          const translation = getArticleTranslation(r, r.$meta)
+          return {
+            title: r.title,
+            subtitle: r.category.name,
+            meta: r.meta,
+            id: r.id,
+            created: (r as any).created ?? (r.createdAt as any),
+            isTranslated: translation?.isTranslated,
+            sourceLang: translation?.sourceLang,
+          }
+        }
 
-    switch (target.type) {
-      case 'post': {
-        const { category, slug } = target
-        document = await apiClient.post
-          .getPost(category, slug, locale ? { lang: locale } : undefined)
-          .then((r) => {
-            const translation = getArticleTranslation(r, r.$meta)
-            return {
-              title: r.title,
-              subtitle: r.category.name,
-              meta: r.meta,
-              id: r.id,
-              created: (r as any).created ?? (r.createdAt as any),
-              isTranslated: translation?.isTranslated,
-              sourceLang: translation?.sourceLang,
-            }
-          })
-        break
-      }
+        case 'note': {
+          const { nid } = target
+          const [r, messages] = await Promise.all([
+            apiClient.note.getNoteByNid(
+              +nid,
+              locale ? { lang: locale } : undefined,
+            ),
+            messagesPromise,
+          ])
+          const translation = getArticleTranslation(r, r.$meta)
+          return {
+            title: r.title,
+            subtitle: messages.nav_notes,
+            meta: r.meta,
+            id: r.id,
+            created: (r as any).created ?? (r.createdAt as any),
+            isTranslated: translation?.isTranslated,
+            sourceLang: translation?.sourceLang,
+          }
+        }
 
-      case 'note': {
-        const { nid } = target
-        document = await apiClient.note
-          .getNoteByNid(+nid, locale ? { lang: locale } : undefined)
-          .then((r) => {
-            const translation = getArticleTranslation(r, r.$meta)
-            return {
-              title: r.title,
-              subtitle: messages.nav_notes,
-              meta: r.meta,
-              id: r.id,
-              created: (r as any).created ?? (r.createdAt as any),
-              isTranslated: translation?.isTranslated,
-              sourceLang: translation?.sourceLang,
-            }
-          })
-        break
+        case 'page': {
+          const { slug } = target
+          const data: any = await (apiClient as any).proxy.pages
+            .slug(slug)
+            .get({ params: locale ? { lang: locale } : undefined })
+          const translation = getArticleTranslation(data, data.$meta)
+          return {
+            title: data.title,
+            subtitle: data.subtitle || '',
+            meta: data.meta,
+            id: data.id,
+            created: data.created,
+            isTranslated: translation?.isTranslated,
+            sourceLang: translation?.sourceLang,
+          }
+        }
       }
-      case 'page': {
-        const { slug } = target
-        document = await (apiClient as any).proxy.pages
-          .slug(slug)
-          .get({ params: locale ? { lang: locale } : undefined })
-          .then((data: any) => {
-            const translation = getArticleTranslation(data, data.$meta)
-            return {
-              title: data.title,
-              subtitle: data.subtitle || '',
-              meta: data.meta,
-              id: data.id,
-              created: data.created,
-              isTranslated: translation?.isTranslated,
-              sourceLang: translation?.sourceLang,
-            }
-          })
-        break
-      }
-    }
+    })()
+
+    const [aggregation, document] = await Promise.all([
+      apiClient.aggregate.getAggregateData<AppThemeConfig>('yohaku'),
+      documentPromise,
+    ])
 
     const { subtitle, title } = document
 

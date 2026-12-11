@@ -2,12 +2,16 @@ import { getWebUrl } from '~/atoms'
 
 import { isClientSide } from './env'
 
-export const getTweetId = (url: URL) => url.pathname.split('/').pop()!
+export const getTweetId = (url: URL) =>
+  url.pathname.replace(/\/+$/, '').split('/').pop()!
+
+const isDomain = (hostname: string, domain: string) =>
+  hostname === domain || hostname.endsWith(`.${domain}`)
 
 const GITHUB_HOST = 'github.com'
 const ARXIV_HOST = 'arxiv.org'
 export const isXiaoHongShuUrl = (url: URL) =>
-  url.hostname.includes('xiaohongshu.com')
+  isDomain(url.hostname, 'xiaohongshu.com')
 export const isYoutubeUrl = (url: URL) =>
   url.hostname === 'www.youtube.com' && url.pathname.startsWith('/watch')
 
@@ -19,7 +23,7 @@ export const isGithubFilePreviewUrl = (url: URL) => {
 }
 
 export const isTweetUrl = (url: URL) =>
-  isTwitterUrl(url) && url.pathname.startsWith('/')
+  isTwitterUrl(url) && /^\/[^/]+\/status\/\d+\/?$/.test(url.pathname)
 export const isGithubUrl = (url: URL) => url.hostname === GITHUB_HOST
 
 export const isTwitterUrl = (url: URL) =>
@@ -31,7 +35,8 @@ export const isCodesandboxUrl = (url: URL) =>
   // https://codesandbox.io/s/framer-motion-layoutroot-prop-forked-p39g96
   url.hostname === 'codesandbox.io' && url.pathname.split('/').length === 3
 
-export const isBilibiliUrl = (url: URL) => url.hostname.includes('bilibili.com')
+export const isBilibiliUrl = (url: URL) =>
+  isDomain(url.hostname, 'bilibili.com')
 
 export const isBilibiliVideoUrl = (url: URL) =>
   isBilibiliUrl(url) && url.pathname.startsWith('/video/BV')
@@ -50,18 +55,14 @@ export const isSelfThinkingUrl = (url: URL) => {
 
 export const isZhihuUrl = (url: URL) => url.hostname === 'www.zhihu.com'
 export const isWikipediaUrl = (url: URL) =>
-  url.hostname.includes('wikipedia.org')
+  isDomain(url.hostname, 'wikipedia.org')
 
-export const isTMDBUrl = (url: URL) => url.hostname.includes('themoviedb.org')
-export const isFigmaUrl = (url: URL) => {
-  return url.hostname.includes('figma.com')
-}
+export const isTMDBUrl = (url: URL) => isDomain(url.hostname, 'themoviedb.org')
+export const isFigmaUrl = (url: URL) => isDomain(url.hostname, 'figma.com')
 
-export const isNpmUrl = (url: URL) => {
-  return url.hostname.includes('npmjs.com')
-}
+export const isNpmUrl = (url: URL) => isDomain(url.hostname, 'npmjs.com')
 
-export const isMozillaUrl = (url: URL) => url.hostname.includes('mozilla.org')
+export const isMozillaUrl = (url: URL) => isDomain(url.hostname, 'mozilla.org')
 export const parseGithubGistUrl = (url: URL) => {
   const [_, owner, id] = url.pathname.split('/')
   return {

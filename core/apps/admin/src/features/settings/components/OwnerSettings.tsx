@@ -5,17 +5,17 @@ import {
   Loader2,
   Mail,
   Plus,
-  Save,
   Shield,
   Trash2,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { uploadFile } from '~/api/files'
 import type { UpdateOwnerData } from '~/api/options'
 import { getOwner, updateOwner } from '~/api/options'
 import { IpInfoPopover } from '~/features/_shared/components/ip-info-popover'
+import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { Button } from '~/ui/primitives/button'
@@ -24,12 +24,26 @@ import { TextArea, TextInput } from '~/ui/primitives/text-field'
 
 import { socialOptions } from '../constants'
 import { formatDateTime, getErrorMessage } from '../utils/settings'
+import { groupDirtyKeys } from '../utils/settings-dirty'
+import { useSettingsActionBarSetter } from './SettingsActionBar'
 import { SettingsSection, SettingsSkeleton } from './SettingsPrimitives'
+
+const ownerFieldKeys = [
+  'avatar',
+  'introduce',
+  'mail',
+  'name',
+  'socialIds',
+  'url',
+  'username',
+] as const
 
 export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
   const { t } = useI18n()
   const [form, setForm] = useState<UpdateOwnerData>({})
+  const [origin, setOrigin] = useState<UpdateOwnerData>({})
   const avatarInputRef = useRef<HTMLInputElement>(null)
+  const setDirtyAction = useSettingsActionBarSetter()
 
   const socialLabel = (key: string) => {
     const option = socialOptions.find((item) => item.value === key)
@@ -43,7 +57,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
   })
 
   useEffect(() => {
-    setForm({
+    const next = {
       avatar: ownerQuery.data?.avatar,
       introduce: ownerQuery.data?.introduce,
       mail: ownerQuery.data?.mail,
@@ -51,8 +65,20 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
       socialIds: ownerQuery.data?.socialIds,
       url: ownerQuery.data?.url,
       username: ownerQuery.data?.username,
-    })
+    }
+    setForm(next)
+    setOrigin(next)
   }, [ownerQuery.data])
+
+  const dirtyCount = useMemo(
+    () =>
+      groupDirtyKeys(
+        origin as Record<string, unknown>,
+        form as Record<string, unknown>,
+        ownerFieldKeys,
+      ).length,
+    [form, origin],
+  )
 
   const mutation = useMutation({
     mutationFn: () => updateOwner(form),
@@ -60,9 +86,36 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
       toast.error(getErrorMessage(error, t('settings.owner.error.save'))),
     onSuccess: async () => {
       toast.success(t('settings.owner.success.save'))
+      setOrigin(form)
       await props.onSaved()
     },
   })
+
+  const discard = useCallback(() => setForm(origin), [origin])
+  const saving = mutation.isPending
+  const saveMutate = mutation.mutate
+
+  useUnsavedGuard(dirtyCount > 0, {
+    onDiscard: discard,
+    onSave: async () => {
+      await mutation.mutateAsync()
+      return true
+    },
+  })
+
+  useEffect(() => {
+    if (dirtyCount === 0) {
+      setDirtyAction(null)
+      return
+    }
+    setDirtyAction({
+      count: dirtyCount,
+      onDiscard: discard,
+      onSaveAll: () => saveMutate(),
+      saving,
+    })
+    return () => setDirtyAction(null)
+  }, [dirtyCount, discard, saveMutate, saving, setDirtyAction])
   const avatarUploadMutation = useMutation({
     mutationFn: (file: File) => uploadFile(file, 'avatar'),
     onError: (error: unknown) =>
@@ -112,14 +165,10 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
     updateSocial(`custom-${Date.now()}`, availableSocialOption.value, '')
   }
 
-  if (ownerQuery.isLoading)
-    return <SettingsSkeleton title={t('settings.owner.section.title')} />
+  if (ownerQuery.isLoading) return <SettingsSkeleton />
 
   return (
-    <SettingsSection
-      description={t('settings.owner.description')}
-      title={t('settings.owner.section.title')}
-    >
+    <SettingsSection>
       <form
         className="space-y-6"
         onSubmit={(event) => {
@@ -140,7 +189,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
             type="file"
           />
           <button
-            className="group relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-neutral-100 text-lg font-semibold text-neutral-500 ring-4 ring-neutral-100 transition-all hover:ring-[var(--color-primary-shallow)] dark:bg-neutral-900 dark:ring-neutral-800"
+            className="group relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-surface-inset text-lg font-semibold text-fg-subtle ring-4 ring-surface-inset transition-all hover:ring-accent/40"
             onClick={() => avatarInputRef.current?.click()}
             title={t('settings.owner.upload.avatarTooltip')}
             type="button"
@@ -166,18 +215,18 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-base font-semibold text-neutral-950 dark:text-neutral-50">
+            <div className="truncate text-base font-semibold text-fg">
               {form.name || t('settings.owner.nameDefault')}
             </div>
-            <div className="mt-1 text-sm text-neutral-500">
+            <div className="mt-1 text-sm text-fg-subtle">
               @{form.username || t('settings.owner.usernameDefault')}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
               {form.mail ? (
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Mail
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-neutral-400"
+                    className="size-3.5 shrink-0 text-fg-subtle"
                   />
                   <span className="truncate">{form.mail}</span>
                 </span>
@@ -186,7 +235,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Shield
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-neutral-400"
+                    className="size-3.5 shrink-0 text-fg-subtle"
                   />
                   <span>
                     {t('settings.owner.lastLoginAt', {
@@ -203,7 +252,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
                     <>
                       <Globe
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 text-neutral-400"
+                        className="size-3.5 shrink-0 text-fg-subtle"
                       />
                       <span>{ownerQuery.data.lastLoginIp}</span>
                     </>
@@ -267,7 +316,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
           </div>
           <div className="space-y-2">
             {socialEntries.length === 0 ? (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-fg-subtle">
                 {t('settings.owner.social.empty')}
               </p>
             ) : (
@@ -318,17 +367,6 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
               ))
             )}
           </div>
-        </div>
-
-        <div className="flex justify-end">
-          <Button disabled={mutation.isPending} type="submit">
-            {mutation.isPending ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <Save aria-hidden="true" className="size-4" />
-            )}
-            {t('common.save')}
-          </Button>
         </div>
       </form>
     </SettingsSection>

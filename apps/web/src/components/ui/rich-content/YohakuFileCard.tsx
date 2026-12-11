@@ -14,12 +14,16 @@ import type { PeekOrigin } from '~/components/modules/peek/peek-motion'
 import { readPeekOrigin } from '~/components/modules/peek/peek-motion'
 import { PeekModal } from '~/components/modules/peek/PeekModal'
 import { CollapseContent } from '~/components/ui/collapse'
-import { Markdown } from '~/components/ui/markdown'
 import { useModalStack } from '~/components/ui/modal'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { useEventCallback } from '~/hooks/common/use-event-callback'
 
 import { fileOpensInBrowser, filePreviewKind } from './file-preview'
+
+const LazyMarkdown = dynamic(
+  () => import('~/components/ui/markdown').then((mod) => mod.Markdown),
+  { ssr: false },
+)
 
 const PREVIEW_BYTE_LIMIT = 512 * 1024
 
@@ -269,7 +273,10 @@ export function YohakuFileCard(props: YohakuFileCardProps) {
                     viewportClassName="max-h-48"
                   >
                     {kind === 'markdown' ? (
-                      <Markdown className="text-[14px]" value={preview.text} />
+                      <LazyMarkdown
+                        className="text-[14px]"
+                        value={preview.text}
+                      />
                     ) : (
                       <pre className="overflow-x-auto font-mono text-[12.5px] leading-[1.7] text-(--color-neutral-8)">
                         {preview.text}

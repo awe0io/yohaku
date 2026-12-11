@@ -2,6 +2,7 @@
 
 import { useAtomValue } from 'jotai'
 import { useReducedMotion } from 'motion/react'
+import dynamic from 'next/dynamic'
 import { useState } from 'react'
 
 import { useIsBackgroundEffectEnabled } from '~/atoms/hooks/background'
@@ -14,9 +15,16 @@ import { paperTermAtom } from '~/atoms/paper'
 import { useIsHydrationEnded } from '~/components/common/HydrationEndDetector'
 import { useIsDark } from '~/hooks/common/use-is-dark'
 
-import { PaperEgg } from './paper/egg/PaperEgg'
-import { PaperBackground } from './paper/PaperBackground'
 import { PaperSeason } from './paper/PaperSeason'
+
+const PaperBackground = dynamic(
+  () => import('./paper/PaperBackground').then((mod) => mod.PaperBackground),
+  { ssr: false },
+)
+const PaperEgg = dynamic(
+  () => import('./paper/egg/PaperEgg').then((mod) => mod.PaperEgg),
+  { ssr: false },
+)
 
 const isMeasured = (v: { w: number }) => v.w !== 0
 

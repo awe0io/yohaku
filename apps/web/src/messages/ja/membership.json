@@ -32,7 +32,6 @@
   "checkout_note": "安全な決済・いつでも解約可能",
   "checkout_continue": "続ける",
   "checkout_failed": "決済を開始できませんでした。後でお試しください",
-  "activating": "購読を確認しています…",
   "activating_pending": "お支払いを受け付けました。まもなく有効になります",
   "expire_at": "{date} 更新",
   "free_window_you_sponsor": "スポンサーのあなたはそのまま読めます",

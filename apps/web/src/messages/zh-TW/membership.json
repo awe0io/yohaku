@@ -32,7 +32,6 @@
   "checkout_note": "安全支付，可隨時取消",
   "checkout_continue": "繼續訂閱",
   "checkout_failed": "發起支付失敗，請稍後再試",
-  "activating": "訂閱確認中…",
   "activating_pending": "已收到付款，權益稍後生效",
   "expire_at": "{date} 到期",
   "free_window_you_sponsor": "你是贊助者，不受影響",

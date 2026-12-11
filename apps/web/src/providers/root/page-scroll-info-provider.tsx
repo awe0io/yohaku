@@ -57,7 +57,7 @@ const ScrollDetector = () => {
       },
     )
 
-    window.addEventListener('scroll', scrollHandler)
+    window.addEventListener('scroll', scrollHandler, { passive: true })
 
     scrollHandler()
 

@@ -4,9 +4,8 @@ import { toast } from 'sonner'
 
 import {
   batchDeleteComments,
+  type CommentListScope,
   batchUpdateCommentState,
-  type CommentListState,
-  type CommentRefType,
   deleteComment,
   replyComment,
   updateCommentState,
@@ -17,16 +16,14 @@ import { CommentState } from '~/models/comment'
 import { adminQueryKeys } from '~/query/keys'
 
 import { commentsQueryKey } from '../constants'
+import { buildSelectAllScope } from '../utils/batch-scope'
 
 interface UseCommentMutationsOptions {
   getSelectedTargets: () => CommentModel[]
   onAfterBatchSuccess?: () => void
   onAfterDeleteSuccess?: () => void
-  refId?: string
-  refType?: CommentRefType
-  search?: string
+  scope: CommentListScope
   selectAllMode: boolean
-  state: CommentListState
 }
 
 export function useCommentMutations(options: UseCommentMutationsOptions) {
@@ -36,15 +33,6 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
   const invalidateComments = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: commentsQueryKey })
   }, [queryClient])
-
-  const stateMutation = useMutation({
-    mutationFn: ({ id, nextState }: { id: string; nextState: CommentState }) =>
-      updateCommentState(id, nextState),
-    onSuccess: async () => {
-      toast.success(t('comments.toast.updated'))
-      await invalidateComments()
-    },
-  })
 
   // Marking read on open must not disturb the list the user is scanning:
   // patch the cached rows in place instead of invalidating, so the row stays
@@ -79,42 +67,10 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     },
   })
 
-  const batchStateMutation = useMutation({
-    mutationFn: (nextState: CommentState) => {
-      if (options.selectAllMode) {
-        return batchUpdateCommentState({
-          all: true,
-          currentState:
-            typeof options.state === 'number' ? options.state : undefined,
-          refId: options.refId,
-          refType: options.refType,
-          search: options.search,
-          state: nextState,
-        })
-      }
-
-      return batchUpdateCommentState({
-        ids: options.getSelectedTargets().map((comment) => comment.id),
-        state: nextState,
-      })
-    },
-    onSuccess: async () => {
-      toast.success(t('comments.toast.updated'))
-      options.onAfterBatchSuccess?.()
-      await invalidateComments()
-    },
-  })
-
   const batchDeleteMutation = useMutation({
     mutationFn: () => {
       if (options.selectAllMode) {
-        return batchDeleteComments({
-          all: true,
-          refId: options.refId,
-          refType: options.refType,
-          search: options.search,
-          state: typeof options.state === 'number' ? options.state : undefined,
-        })
+        return batchDeleteComments(buildSelectAllScope(options.scope))
       }
 
       return batchDeleteComments({
@@ -124,6 +80,19 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     onSuccess: async () => {
       toast.success(t('comments.toast.deleted'))
       options.onAfterDeleteSuccess?.()
+      await invalidateComments()
+    },
+  })
+
+  const markAllReadMutation = useMutation({
+    mutationFn: (scope: Pick<CommentListScope, 'refId' | 'refType'>) =>
+      batchUpdateCommentState({
+        ...buildSelectAllScope({ ...scope, tab: 'unread' }),
+        state: CommentState.Read,
+      }),
+    onSuccess: async () => {
+      toast.success(t('comments.toast.updated'))
+      options.onAfterBatchSuccess?.()
       await invalidateComments()
     },
   })
@@ -139,11 +108,10 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
 
   return {
     batchDeleteMutation,
-    batchStateMutation,
     deleteMutation,
     invalidateComments,
+    markAllReadMutation,
     markReadOnOpenMutation,
     replyMutation,
-    stateMutation,
   }
 }

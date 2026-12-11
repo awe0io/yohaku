@@ -326,6 +326,7 @@ export function CommentBlockGutter({
   const [blockPositions, setBlockPositions] = useState<Map<number, number>>(
     () => new Map(),
   )
+  const blockBoundsRef = useRef<{ bottom: number; top: number }[]>([])
 
   useEffect(() => {
     const container = containerRef.current
@@ -334,12 +335,16 @@ export function CommentBlockGutter({
     const updatePositions = () => {
       const containerRect = container.getBoundingClientRect()
       const positions = new Map<number, number>()
+      const bounds: { bottom: number; top: number }[] = []
       for (let i = 0; i < contentEl.children.length; i++) {
         const child = contentEl.children[i] as HTMLElement
         const rect = child.getBoundingClientRect()
-        positions.set(i, rect.top - containerRect.top)
+        const top = rect.top - containerRect.top
+        positions.set(i, top)
+        bounds.push({ top, bottom: rect.bottom - containerRect.top })
       }
-      setBlockPositions(new Map(positions))
+      blockBoundsRef.current = bounds
+      setBlockPositions(positions)
     }
 
     updatePositions()
@@ -355,17 +360,44 @@ export function CommentBlockGutter({
     (e: MouseEvent) => {
       if (!contentEl) return
 
-      for (let i = 0; i < contentEl.children.length; i++) {
-        const child = contentEl.children[i] as HTMLElement
-        const rect = child.getBoundingClientRect()
-        if (e.clientY >= rect.top && e.clientY < rect.bottom) {
-          setHoverIndex(i)
+      // Fast path: O(DOM depth) ancestor walk, zero layout reads
+      let el = e.target as HTMLElement | null
+      while (el && el.parentElement && el.parentElement !== contentEl) {
+        el = el.parentElement
+      }
+      if (el && el.parentElement === contentEl) {
+        const idx = Array.prototype.indexOf.call(contentEl.children, el)
+        if (idx !== -1) {
+          setHoverIndex(idx)
+          return
+        }
+      }
+
+      // Gutter fallback: single container rect read + binary search on cached bounds
+      const container = containerRef.current
+      const bounds = blockBoundsRef.current
+      if (!container || bounds.length === 0) {
+        setHoverIndex(-1)
+        return
+      }
+      const relY = e.clientY - container.getBoundingClientRect().top
+      let lo = 0
+      let hi = bounds.length - 1
+      while (lo <= hi) {
+        const mid = (lo + hi) >>> 1
+        const b = bounds[mid]!
+        if (relY < b.top) {
+          hi = mid - 1
+        } else if (relY >= b.bottom) {
+          lo = mid + 1
+        } else {
+          setHoverIndex(mid)
           return
         }
       }
       setHoverIndex(-1)
     },
-    [contentEl],
+    [containerRef, contentEl],
   )
 
   const handleMouseLeave = useCallback(() => {
@@ -401,10 +433,7 @@ export function CommentBlockGutter({
     strategy: 'fixed',
     placement: commentGutterLayout === 'outset' ? 'right-start' : 'left-start',
     middleware: [offset(8), flip({ padding: 12 }), shift({ padding: 12 })],
-    whileElementsMounted: (reference, floating, updateFn) =>
-      autoUpdate(reference, floating, updateFn, {
-        animationFrame: true,
-      }),
+    whileElementsMounted: autoUpdate,
   })
 
   const activeBlockId = activePanel?.blockId ?? null

@@ -80,6 +80,12 @@ export function getTaskSummary(task: AITask, t: Translator) {
     )
   }
 
+  if (task.type === AITaskType.EnrichmentRefresh) {
+    const url = payload.url
+    if (typeof url === 'string' && url) return url
+    return [payload.provider, payload.externalId].filter(Boolean).join(':')
+  }
+
   const refId = task.payload.refId
   if (typeof refId === 'string' && refId) return refId
   return task.type
@@ -152,10 +158,10 @@ export function getProgress(task: AITask) {
 export function statusIconClassName(status: AITaskStatus) {
   return {
     [AITaskStatus.Pending]: 'text-fg-subtle',
-    [AITaskStatus.Running]: 'text-blue-500',
-    [AITaskStatus.Completed]: 'text-emerald-500',
-    [AITaskStatus.PartialFailed]: 'text-amber-500',
-    [AITaskStatus.Failed]: 'text-red-500',
+    [AITaskStatus.Running]: 'text-info',
+    [AITaskStatus.Completed]: 'text-success',
+    [AITaskStatus.PartialFailed]: 'text-warning',
+    [AITaskStatus.Failed]: 'text-danger',
     [AITaskStatus.Cancelled]: 'text-fg-subtle',
   }[status]
 }

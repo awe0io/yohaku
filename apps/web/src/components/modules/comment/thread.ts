@@ -63,18 +63,36 @@ export const buildCommentTreeItem = (
   rootComment: CommentThreadItem | (CommentThreadViewItem & { ref?: string }),
 ): CommentThreadViewItem => {
   const rootView = createViewComment(rootComment)
-  const replyViews = (rootComment.replies ?? []).map((reply) =>
-    createViewComment(reply),
-  )
+  const uniqueReplies = dedupeRepliesById(
+    (rootComment.replies ?? []) as CommentWithAnchor[],
+  ).filter((reply) => reply.id !== rootView.id)
+  const replyViews = uniqueReplies.map((reply) => createViewComment(reply))
 
   const commentMap = new Map<string, CommentThreadViewItem>([
     [rootView.id, rootView],
     ...replyViews.map((reply) => [reply.id, reply] as const),
   ])
 
+  const wouldCreateCycle = (
+    nodeId: string,
+    candidateParent: CommentThreadViewItem,
+  ) => {
+    const visited = new Set<string>([nodeId])
+    let cursor: CommentThreadViewItem | undefined = candidateParent
+    while (cursor && cursor.id !== rootView.id) {
+      if (visited.has(cursor.id)) return true
+      visited.add(cursor.id)
+      const nextParentId = getParentCommentId(cursor.parentCommentId)
+      cursor = nextParentId ? commentMap.get(nextParentId) : undefined
+    }
+    return false
+  }
+
   for (const reply of replyViews.sort(byCreatedAsc)) {
     const parentId = getParentCommentId(reply.parentCommentId)
-    const parent = (parentId && commentMap.get(parentId)) || rootView
+    const candidate = parentId ? commentMap.get(parentId) : undefined
+    const parent =
+      candidate && !wouldCreateCycle(reply.id, candidate) ? candidate : rootView
     parent.children.push(reply)
   }
 
@@ -82,9 +100,7 @@ export const buildCommentTreeItem = (
 
   return {
     ...rootView,
-    replies: dedupeRepliesById(
-      (rootComment.replies ?? []) as CommentWithAnchor[],
-    ),
+    replies: uniqueReplies,
     replyWindow: rootComment.replyWindow,
   }
 }
@@ -210,7 +226,10 @@ export const groupCommentsByQuote = (
 
   for (const [rootId, group] of groupsByRoot) {
     const root = byId.get(rootId)
-    if (!root) continue
+    if (!root) {
+      blockGroup.push(...group)
+      continue
+    }
     const { anchor } = root
     if (isRangeAnchor(anchor) && langMatch(anchor)) {
       const key = quoteKey(anchor)

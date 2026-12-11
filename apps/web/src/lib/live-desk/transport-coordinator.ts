@@ -51,6 +51,8 @@ const browserScheduler: LiveDeskScheduler = {
   setTimeout: (callback, delayMs) => globalThis.setTimeout(callback, delayMs),
 }
 
+const MAX_TIMEOUT_MS = 2_147_483_647
+
 export class LiveDeskTransportCoordinator {
   private enabled = false
   private expiryTimer: unknown = null
@@ -59,6 +61,7 @@ export class LiveDeskTransportCoordinator {
   private readonly onStateChange: (state: LiveDeskState) => void
   private readonly scheduler: LiveDeskScheduler
   private state = disabledLiveDeskState
+  private readonly supersededEpochs = new Set<string>()
 
   constructor(options: LiveDeskTransportCoordinatorOptions) {
     this.now = options.now ?? Date.now
@@ -122,6 +125,14 @@ export class LiveDeskTransportCoordinator {
     transport: LiveDeskTransport,
   ): LiveDeskApplyResult {
     const previous = this.state.publicState
+    if (
+      previous !== null &&
+      incoming.epoch !== previous.epoch &&
+      this.supersededEpochs.has(incoming.epoch)
+    ) {
+      return { accepted: false, reason: 'stale' }
+    }
+
     const epochChanged = previous !== null && previous.epoch !== incoming.epoch
     const revisionGap =
       previous !== null &&
@@ -140,6 +151,10 @@ export class LiveDeskTransportCoordinator {
       }
     }
 
+    if (epochChanged && previous) {
+      this.supersededEpochs.add(previous.epoch)
+    }
+
     const expiresAt = incoming.projection
       ? Date.parse(incoming.projection.expiresAt)
       : null
@@ -148,8 +163,8 @@ export class LiveDeskTransportCoordinator {
       ? ({ ...next, phase: 'offline' } satisfies LiveDeskState)
       : next
 
-    this.commit(committedState)
     this.scheduleExpiry(incoming)
+    this.commit(committedState)
 
     let resyncReason: LiveDeskResyncReason | null = null
     if (alreadyExpired) {
@@ -177,10 +192,11 @@ export class LiveDeskTransportCoordinator {
 
     const expectedEpoch = state.epoch
     const expectedRevision = state.revision
+    const delayMs = Math.min(remainingMs, MAX_TIMEOUT_MS)
     this.expiryTimer = this.scheduler.setTimeout(() => {
       this.expiryTimer = null
       this.expire(expectedEpoch, expectedRevision)
-    }, remainingMs)
+    }, delayMs)
   }
 
   private expire(expectedEpoch: string, expectedRevision: number) {

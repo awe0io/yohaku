@@ -21,7 +21,7 @@ import {
   useHeaderConfig,
   useHeaderConfigValue,
 } from './HeaderDataConfigureProvider'
-import { useMobileMenu } from './HeaderDrawerButton'
+import { useMobileMenu } from './MobileMenuShared'
 
 export const MobileDrawerContent = () => {
   const config = useHeaderConfigValue('configAtom')

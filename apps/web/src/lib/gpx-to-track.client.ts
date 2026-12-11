@@ -32,7 +32,7 @@ export function gpxToMapTrack(
       : segments
   const sampled = sampledSegments.flat()
 
-  const stops = detectStops(ordered)
+  const stops = detectStops(segments)
   const startTimeMs = firstFinite(ordered.map((p) => p.timeMs))
   const endTimeMs = lastFinite(ordered.map((p) => p.timeMs))
 
@@ -170,7 +170,7 @@ export function splitTrackSegments(
   return segments.filter((segment) => segment.length > 0)
 }
 
-function simplifySegmentsToTarget(
+export function simplifySegmentsToTarget(
   segments: RawPoint[][],
   target: number,
 ): RawPoint[][] {
@@ -182,18 +182,28 @@ function simplifySegmentsToTarget(
 
   const points = segments.flat()
   let low = 0
-  let high = (getBounds(points).diagonalMeters ?? 1) / 12
+  let high = Math.max(getBounds(points).diagonalMeters ?? 1, 1)
   let best = segments
+
+  // Ensure `high` actually achieves <= target (loops / U-turns can exceed diagonal/12)
+  const countAt = (tol: number) => {
+    const simplified = segments.map((segment) => simplifyRdp(segment, tol))
+    const count = simplified.reduce((acc, segment) => acc + segment.length, 0)
+    return { simplified, count }
+  }
+
+  for (let expand = 0; expand < 16; expand++) {
+    const probe = countAt(high)
+    if (probe.count <= target) {
+      best = probe.simplified
+      break
+    }
+    high *= 2
+  }
 
   for (let i = 0; i < 28; i++) {
     const tolerance = (low + high) / 2
-    const simplified = segments.map((segment) =>
-      simplifyRdp(segment, tolerance),
-    )
-    const simplifiedCount = simplified.reduce(
-      (count, segment) => count + segment.length,
-      0,
-    )
+    const { simplified, count: simplifiedCount } = countAt(tolerance)
     if (simplifiedCount > target) {
       low = tolerance
     } else {
@@ -285,8 +295,8 @@ interface ClusterCandidate extends DwellCandidate {
   visits: number
 }
 
-function detectStops(
-  points: RawPoint[],
+export function detectStops(
+  segments: RawPoint[][],
   {
     clusterRadiusM = 80,
     minDwellSec = 60,
@@ -299,27 +309,33 @@ function detectStops(
     speedThresholdMps?: number
   } = {},
 ): MapTrackStop[] {
-  const withTime = points.filter((p): p is RawPoint & { timeMs: number } =>
-    Number.isFinite(p.timeMs),
-  )
-  if (withTime.length < 3) return []
-
   const dwells: DwellCandidate[] = []
-  let runStart: number | null = null
 
-  for (let i = 1; i < withTime.length; i++) {
-    const dtSec = (withTime[i]!.timeMs - withTime[i - 1]!.timeMs) / 1000
-    const dM = distanceMeters(withTime[i - 1]!, withTime[i]!)
-    const speed = dtSec > 0 ? dM / dtSec : 0
-    if (speed <= speedThresholdMps) {
-      if (runStart === null) runStart = i - 1
-    } else if (runStart !== null) {
-      pushDwell(withTime, runStart, i - 1, minDwellSec, dwells)
-      runStart = null
+  for (const segment of segments) {
+    const withTime = segment.filter((p): p is RawPoint & { timeMs: number } =>
+      Number.isFinite(p.timeMs),
+    )
+    if (withTime.length < 3) continue
+
+    let runStart: number | null = null
+
+    for (let i = 1; i < withTime.length; i++) {
+      const dtSec = (withTime[i]!.timeMs - withTime[i - 1]!.timeMs) / 1000
+      const dM = distanceMeters(withTime[i - 1]!, withTime[i]!)
+      const isStationary =
+        dtSec > 0
+          ? dM / dtSec <= speedThresholdMps && dM <= clusterRadiusM * 2
+          : dM <= clusterRadiusM
+      if (isStationary) {
+        if (runStart === null) runStart = i - 1
+      } else if (runStart !== null) {
+        pushDwell(withTime, runStart, i - 1, minDwellSec, dwells)
+        runStart = null
+      }
     }
-  }
-  if (runStart !== null) {
-    pushDwell(withTime, runStart, withTime.length - 1, minDwellSec, dwells)
+    if (runStart !== null) {
+      pushDwell(withTime, runStart, withTime.length - 1, minDwellSec, dwells)
+    }
   }
 
   const clusters: ClusterCandidate[] = []

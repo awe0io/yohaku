@@ -9,59 +9,59 @@ interface ResolvedAnchor {
   status: 'exact' | 'fuzzy' | 'block-fallback'
 }
 
-function levenshtein(a: string, b: string): number {
-  const m = a.length
-  const n = b.length
-  if (m === 0) return n
-  if (n === 0) return m
+/**
+ * Myers (1999) bit-parallel semi-global edit distance.
+ * Computes, for every end index `e` in `1..text.length`,
+ * `minDist[e - 1] = min_{0 <= s <= e} levenshtein(text.slice(s, e), quote)`.
+ *
+ * Runs in O(text.length) BigInt bit-ops for quoteLen <= 200.
+ */
+function computeSemiGlobalMinDist(text: string, quote: string): Int32Array {
+  const m = quote.length
+  const n = text.length
+  const minDist = new Int32Array(n)
 
-  const row = new Uint16Array(n + 1)
-  for (let j = 0; j <= n; j++) row[j] = j
+  const peqAscii = new Array<bigint>(128).fill(0n)
+  let peqNonAscii: Map<number, bigint> | null = null
 
-  for (let i = 1; i <= m; i++) {
-    let prev = row[0]!
-    row[0] = i
-    const ch = a.charCodeAt(i - 1)
-    for (let j = 1; j <= n; j++) {
-      const val =
-        ch === b.charCodeAt(j - 1)
-          ? prev
-          : Math.min(prev, row[j]!, row[j - 1]!) + 1
-      prev = row[j]!
-      row[j] = val
+  for (let i = 0; i < m; i++) {
+    const bit = 1n << BigInt(i)
+    const c = quote.charCodeAt(i)
+    if (c < 128) {
+      peqAscii[c] = peqAscii[c]! | bit
+    } else {
+      if (!peqNonAscii) peqNonAscii = new Map()
+      peqNonAscii.set(c, (peqNonAscii.get(c) ?? 0n) | bit)
     }
   }
 
-  return row[n]!
-}
+  const mask = (1n << BigInt(m)) - 1n
+  const highBit = 1n << BigInt(m - 1)
+  let pv = mask
+  let mv = 0n
+  let score = m
 
-function similarity(a: string, b: string): number {
-  const maxLen = Math.max(a.length, b.length)
-  if (maxLen === 0) return 1
-  return 1 - levenshtein(a, b) / maxLen
-}
+  for (let j = 0; j < n; j++) {
+    const c = text.charCodeAt(j)
+    const eq = c < 128 ? peqAscii[c]! : (peqNonAscii?.get(c) ?? 0n)
+    const xv = eq | mv
+    const xh = (((eq & pv) + pv) ^ pv) | eq
+    let ph = (mv | ~(xh | pv)) & mask
+    let mh = pv & xh
 
-function charFreq(s: string): Map<number, number> {
-  const freq = new Map<number, number>()
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i)
-    freq.set(c, (freq.get(c) ?? 0) + 1)
-  }
-  return freq
-}
+    if ((ph & highBit) !== 0n) score++
+    else if ((mh & highBit) !== 0n) score--
 
-function freqDivergence(
-  a: Map<number, number>,
-  b: Map<number, number>,
-): number {
-  let diff = 0
-  for (const [ch, count] of a) {
-    diff += Math.abs(count - (b.get(ch) ?? 0))
+    minDist[j] = score
+
+    // Semi-global boundary: D[0, j] = 0 => horizontal delta at row 0 is 0 (no `| 1n`)
+    ph = (ph << 1n) & mask
+    mh = (mh << 1n) & mask
+    pv = (mh | ~(xv | ph)) & mask
+    mv = ph & xv
   }
-  for (const [ch, count] of b) {
-    if (!a.has(ch)) diff += count
-  }
-  return diff
+
+  return minDist
 }
 
 function contextScore(
@@ -74,13 +74,13 @@ function contextScore(
   let score = 0
 
   if (prefix.length > 0) {
-    const before = text.slice(
-      Math.max(0, matchStart - prefix.length),
-      matchStart,
-    )
+    const len = Math.min(matchStart, prefix.length)
     let matched = 0
-    for (let i = 0; i < Math.min(before.length, prefix.length); i++) {
-      if (before[before.length - 1 - i] === prefix[prefix.length - 1 - i]) {
+    for (let i = 0; i < len; i++) {
+      if (
+        text.charCodeAt(matchStart - 1 - i) ===
+        prefix.charCodeAt(prefix.length - 1 - i)
+      ) {
         matched++
       } else {
         break
@@ -90,10 +90,10 @@ function contextScore(
   }
 
   if (suffix.length > 0) {
-    const after = text.slice(matchEnd, matchEnd + suffix.length)
+    const len = Math.min(text.length - matchEnd, suffix.length)
     let matched = 0
-    for (let i = 0; i < Math.min(after.length, suffix.length); i++) {
-      if (after[i] === suffix[i]) {
+    for (let i = 0; i < len; i++) {
+      if (text.charCodeAt(matchEnd + i) === suffix.charCodeAt(i)) {
         matched++
       } else {
         break
@@ -119,45 +119,116 @@ function findBestFuzzyMatch(
   suffix: string,
 ): FuzzyMatch | null {
   const quoteLen = quote.length
-  if (quoteLen === 0) return null
+  if (quoteLen === 0 || text.length === 0) return null
 
-  if (text.length > 5000 && quoteLen > 200) return null
+  if (text.length > 5000 || quoteLen > 200) return null
 
   const minWindow = Math.max(1, Math.floor(quoteLen * 0.6))
-  const maxWindow = Math.ceil(quoteLen * 1.4)
-  const quoteFreq = charFreq(quote)
-  const freqThreshold = Math.floor(quoteLen * 0.5)
+  const maxWindow = Math.min(text.length, Math.ceil(quoteLen * 1.4))
+  if (minWindow > maxWindow) return null
+
+  // Stage 1: Exact semi-global minimum edit distance ending at every `end` in O(text.length)
+  const minDistAt = computeSemiGlobalMinDist(text, quote)
+
+  // Collect only end positions that can possibly yield similarity >= 0.6
+  const candidates: number[] = []
+  for (let end = minWindow; end <= text.length; end++) {
+    const maxW = end < maxWindow ? end : maxWindow
+    const denomBound = maxW > quoteLen ? maxW : quoteLen
+    const d = minDistAt[end - 1]!
+    if (1 - d / denomBound >= 0.6) {
+      candidates.push(end)
+    }
+  }
+
+  if (candidates.length === 0) return null
+
+  // Best-first order: evaluate tightest semi-global matches first so branch-and-bound prunes the rest
+  candidates.sort((a, b) => {
+    const maxWa = a < maxWindow ? a : maxWindow
+    const maxWb = b < maxWindow ? b : maxWindow
+    const ubA = 1 - minDistAt[a - 1]! / (maxWa > quoteLen ? maxWa : quoteLen)
+    const ubB = 1 - minDistAt[b - 1]! / (maxWb > quoteLen ? maxWb : quoteLen)
+    return ubB - ubA || a - b
+  })
+
+  const revQuote = new Uint16Array(quoteLen)
+  for (let i = 0; i < quoteLen; i++) {
+    revQuote[i] = quote.charCodeAt(quoteLen - 1 - i)
+  }
+  const dpRow = new Int32Array(quoteLen + 1)
 
   let best: FuzzyMatch | null = null
+  let bestCombined = -1
 
-  for (let wSize = minWindow; wSize <= maxWindow; wSize++) {
-    if (wSize > text.length) break
+  // Stage 2: For each surviving `end`, ONE reverse DP computes exact distances for all wSize in [minWindow, maxW]
+  for (let ci = 0; ci < candidates.length; ci++) {
+    const end = candidates[ci]!
+    const maxW = end < maxWindow ? end : maxWindow
+    const denomBound = maxW > quoteLen ? maxW : quoteLen
+    const maxSimUpperBound = 1 - minDistAt[end - 1]! / denomBound
 
-    for (let start = 0; start <= text.length - wSize; start++) {
-      const candidate = text.slice(start, start + wSize)
-      const candidateFreq = charFreq(candidate)
-      if (freqDivergence(quoteFreq, candidateFreq) > freqThreshold) continue
+    // Upper bound on combined score at this `end` (since contextScore <= 1)
+    if (best && maxSimUpperBound * 0.7 + 0.3 < bestCombined - 1e-12) {
+      break
+    }
 
-      const sim = similarity(candidate, quote)
-      if (sim < 0.6) continue
+    const minSimNeeded = best
+      ? Math.max(0.6, (bestCombined - 0.3) / 0.7 - 1e-12)
+      : 0.6
+    const maxAllowedDist = Math.floor(denomBound * (1 - minSimNeeded) + 1e-9)
 
-      const ctx = contextScore(text, start, start + wSize, prefix, suffix)
-      const combined = sim * 0.7 + ctx * 0.3
+    for (let j = 0; j <= quoteLen; j++) dpRow[j] = j
 
-      if (
-        !best ||
-        combined >
-          best.similarity * 0.7 +
-            contextScore(
-              text,
-              best.startOffset,
-              best.endOffset,
-              prefix,
-              suffix,
-            ) *
-              0.3
-      ) {
-        best = { startOffset: start, endOffset: start + wSize, similarity: sim }
+    for (let w = 1; w <= maxW; w++) {
+      let prev = dpRow[0]!
+      dpRow[0] = w
+      let rowMin = w
+      const ch = text.charCodeAt(end - w)
+
+      for (let j = 1; j <= quoteLen; j++) {
+        const above = dpRow[j]!
+        const left = dpRow[j - 1]!
+        let val: number
+        if (ch === revQuote[j - 1]) {
+          val = prev
+        } else {
+          let minVal = prev
+          if (above < minVal) minVal = above
+          if (left < minVal) minVal = left
+          val = minVal + 1
+        }
+        prev = above
+        dpRow[j] = val
+        if (val < rowMin) rowMin = val
+      }
+
+      if (rowMin > maxAllowedDist) break
+
+      if (w >= minWindow) {
+        const dist = dpRow[quoteLen]!
+        const maxLen = w > quoteLen ? w : quoteLen
+        const sim = 1 - dist / maxLen
+        if (sim >= 0.6) {
+          const start = end - w
+          const ctx = contextScore(text, start, end, prefix, suffix)
+          const combined = sim * 0.7 + ctx * 0.3
+          if (
+            !best ||
+            combined > bestCombined + 1e-12 ||
+            (Math.abs(combined - bestCombined) <= 1e-12 &&
+              (w < best.endOffset - best.startOffset ||
+                (w === best.endOffset - best.startOffset &&
+                  start < best.startOffset)))
+          ) {
+            best = {
+              startOffset: start,
+              endOffset: end,
+              similarity: sim,
+            }
+            bestCombined = combined
+          }
+        }
       }
     }
   }
@@ -185,13 +256,15 @@ export function resolveRangeAnchor(
   if (found) {
     const { block, index } = found
 
-    // Layer 1: Exact match
+    // Layer 1: Exact match (verify quote text too, since blockFingerprint only hashes prefix+length)
     if (block.fingerprint === anchor.blockFingerprint) {
       const text = block.textContent
       if (
         anchor.startOffset >= 0 &&
         anchor.endOffset <= text.length &&
-        anchor.startOffset < anchor.endOffset
+        anchor.startOffset < anchor.endOffset &&
+        (!anchor.quote ||
+          text.slice(anchor.startOffset, anchor.endOffset) === anchor.quote)
       ) {
         return {
           status: 'exact',

@@ -35,7 +35,12 @@ export const buildNoteSeoPath = (
     return null
   }
 
-  return `/notes/${date.getUTCFullYear()}/${date.getUTCMonth() + 1}/${date.getUTCDate()}/${note.slug}`
+  const year = date.getUTCFullYear()
+  if (year < 1000 || year > 9999) {
+    return null
+  }
+
+  return `/notes/${year}/${date.getUTCMonth() + 1}/${date.getUTCDate()}/${encodeURIComponent(note.slug)}`
 }
 
 export const buildNotePath = (note: NotePathLike) => {
@@ -47,7 +52,7 @@ export const buildNotePath = (note: NotePathLike) => {
 
 export const getNoteRouteParams = (note: NoteLikeWithUnknownSlug) => ({
   id: note.nid,
-  created: note.createdAt,
+  createdAt: note.createdAt,
   slug: typeof note.slug === 'string' ? note.slug : undefined,
 })
 

@@ -13,8 +13,9 @@ import { usePeek } from '~/components/modules/peek/usePeek'
 import { API_URL } from '~/constants/env'
 import { useRouter } from '~/i18n/navigation'
 import { $fetch } from '~/lib/fetch/fetch.client'
-import { getPhotoZoom } from '~/lib/photo-zoom'
+import { openPhotoGallery } from '~/lib/photo-zoom'
 import { springScrollToElement } from '~/lib/scroller'
+import { useLexicalImageList } from '~/providers/article/LexicalImageRecordProvider'
 import { useAggregationSelector } from '~/providers/root/aggregation-data-provider'
 
 import { useIsDark } from './use-is-dark'
@@ -90,6 +91,7 @@ export function useWebHost(options?: {
   const peek = usePeek()
   const router = useRouter()
   const ownerAvatar = useAggregationSelector((s) => s.user.avatar)
+  const lexicalImages = useLexicalImageList()
   const ownerName = useAggregationSelector((s) => s.user.name)
 
   return useMemo<HostCapabilities>(
@@ -109,26 +111,20 @@ export function useWebHost(options?: {
         nestedDocExpand: t('nested_doc_expand'),
         nestedDocLabel: t('nested_doc_label'),
       },
+      diagramPreview: 'openImage',
       locale,
       nestedDocPresentation,
-      openImage: ({ images, src }) => {
+      openImage: ({ images, index, items, src }) => {
         const img = resolveImageElement(src)
-        if (!img) return
-        const zoom = getPhotoZoom()
-        const gallery = images
-          .map((imageSrc) =>
-            imageSrc === src
-              ? img
-              : document.querySelector<HTMLImageElement>(
-                  `img[src="${CSS.escape(imageSrc)}"]`,
-                ),
-          )
-          .filter((el): el is HTMLImageElement => el !== null)
-        for (const el of gallery) {
-          if (!zoom.getImages().includes(el)) zoom.attach(el)
-        }
-        if (!zoom.getImages().includes(img)) zoom.attach(img)
-        zoom.open({ target: img })
+        openPhotoGallery({
+          images,
+          index,
+          items,
+          src,
+          target: img,
+          accentOf: (source) =>
+            lexicalImages.find((image) => image.src === source)?.accent,
+        })
       },
       openLink: (url) => {
         window.open(url, '_blank', 'noopener')
@@ -145,6 +141,7 @@ export function useWebHost(options?: {
     }),
     [
       isDark,
+      lexicalImages,
       locale,
       nestedDocPresentation,
       ownerAvatar,

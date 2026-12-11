@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { deleteToken, getTokens } from '~/api/auth'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 
@@ -50,7 +51,7 @@ export function TokenPanel() {
   return (
     <Scroll className="flex-1">
       {tokensQuery.isLoading ? (
-        <div className="p-4 text-sm text-neutral-500">
+        <div className="p-4 text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : (tokensQuery.data ?? []).length === 0 ? (
@@ -59,7 +60,7 @@ export function TokenPanel() {
           label={t('settings.token.empty')}
         />
       ) : (
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+        <div className="divide-y divide-border">
           {tokensQuery.data?.map((token) => {
             return (
               <div className="p-4" key={token.id}>
@@ -68,10 +69,10 @@ export function TokenPanel() {
                     <h3 className="truncate text-sm font-medium">
                       {token.name}
                     </h3>
-                    <p className="mt-2 max-w-full truncate font-mono text-xs text-neutral-500">
+                    <p className="mt-2 max-w-full truncate font-mono text-xs text-fg-subtle">
                       {token.token}
                     </p>
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-2 text-xs text-fg-subtle">
                       {t('settings.token.createdAt', {
                         time: formatDateTime(token.createdAt),
                       })}
@@ -84,16 +85,14 @@ export function TokenPanel() {
                   </div>
                   <div className="flex gap-1">
                     <Button
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            t('settings.token.confirm.delete', {
-                              name: token.name,
-                            }),
-                          )
-                        ) {
-                          deleteMutation.mutate(token.id)
-                        }
+                      onClick={async () => {
+                        const ok = await confirmDialog({
+                          destructive: true,
+                          title: t('settings.token.confirm.delete', {
+                            name: token.name,
+                          }),
+                        })
+                        if (ok) deleteMutation.mutate(token.id)
                       }}
                       type="button"
                       variant="subtle"

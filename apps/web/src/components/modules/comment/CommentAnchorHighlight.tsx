@@ -167,6 +167,45 @@ export function CommentAnchorHighlight({
     [langFilteredComments],
   )
 
+  const resolvedAnchorEntries = useMemo(() => {
+    if (!contentEl || anchorGroups.size === 0) return []
+    const entries: {
+      anchor: RangeAnchor
+      blockEl: Element
+      comments: CommentWithAnchor[]
+      key: string
+      range: Range
+    }[] = []
+    for (const [key, { anchor, comments: anchorComments }] of anchorGroups) {
+      const resolved = resolveRangeAnchor(anchor, blockInfos)
+      if (resolved.status === 'block-fallback') continue
+      const blockEl = contentEl.children[resolved.blockIndex]
+      if (!blockEl) continue
+      const range = createDomRange(
+        blockEl,
+        resolved.startOffset,
+        resolved.endOffset,
+      )
+      if (!range) continue
+      entries.push({
+        key,
+        anchor,
+        comments: anchorComments,
+        range,
+        blockEl,
+      })
+    }
+    return entries
+  }, [contentEl, blockInfos, anchorGroups])
+
+  const resolvedRangeByKey = useMemo(() => {
+    const map = new Map<string, Range>()
+    for (const entry of resolvedAnchorEntries) {
+      map.set(entry.key, entry.range)
+    }
+    return map
+  }, [resolvedAnchorEntries])
+
   const hitTestHighlight = useCallback(
     (
       clientX: number,
@@ -176,7 +215,7 @@ export function CommentAnchorHighlight({
       comments: CommentWithAnchor[]
       range: Range
     } | null => {
-      if (!contentEl) return null
+      if (!contentEl || resolvedAnchorEntries.length === 0) return null
 
       const doc = contentEl.ownerDocument
       let node: Node
@@ -198,21 +237,11 @@ export function CommentAnchorHighlight({
 
       for (const {
         anchor,
+        blockEl,
         comments: anchorComments,
-      } of anchorGroups.values()) {
-        const resolved = resolveRangeAnchor(anchor, blockInfos)
-        if (resolved.status === 'block-fallback') continue
-
-        const blockEl = contentEl.children[resolved.blockIndex]
-        if (!blockEl) continue
-
-        const range = createDomRange(
-          blockEl as Element,
-          resolved.startOffset,
-          resolved.endOffset,
-        )
-        if (!range) continue
-
+        range,
+      } of resolvedAnchorEntries) {
+        if (!blockEl.contains(node)) continue
         try {
           if (range.comparePoint(node, offset) === 0) {
             return { anchor, comments: anchorComments, range }
@@ -223,7 +252,7 @@ export function CommentAnchorHighlight({
       }
       return null
     },
-    [contentEl, blockInfos, anchorGroups],
+    [contentEl, resolvedAnchorEntries],
   )
 
   const handleContentClick = useCallback(
@@ -297,21 +326,25 @@ export function CommentAnchorHighlight({
       CSS.highlights.delete('comment-highlight-hover')
       return
     }
-    const resolved = resolveRangeAnchor(hoveredAnchor, blockInfos)
-    if (resolved.status === 'block-fallback') {
-      CSS.highlights.delete('comment-highlight-hover')
-      return
+    const cachedRange = resolvedRangeByKey.get(anchorKey(hoveredAnchor))
+    let range = cachedRange ?? null
+    if (!range) {
+      const resolved = resolveRangeAnchor(hoveredAnchor, blockInfos)
+      if (resolved.status === 'block-fallback') {
+        CSS.highlights.delete('comment-highlight-hover')
+        return
+      }
+      const blockEl = contentEl.children[resolved.blockIndex]
+      if (!blockEl) {
+        CSS.highlights.delete('comment-highlight-hover')
+        return
+      }
+      range = createDomRange(
+        blockEl as Element,
+        resolved.startOffset,
+        resolved.endOffset,
+      )
     }
-    const blockEl = contentEl.children[resolved.blockIndex]
-    if (!blockEl) {
-      CSS.highlights.delete('comment-highlight-hover')
-      return
-    }
-    const range = createDomRange(
-      blockEl as Element,
-      resolved.startOffset,
-      resolved.endOffset,
-    )
     if (!range) {
       CSS.highlights.delete('comment-highlight-hover')
       return
@@ -320,7 +353,7 @@ export function CommentAnchorHighlight({
     return () => {
       CSS.highlights.delete('comment-highlight-hover')
     }
-  }, [hoveredAnchor, contentEl, blockInfos, currentLang])
+  }, [hoveredAnchor, contentEl, blockInfos, currentLang, resolvedRangeByKey])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

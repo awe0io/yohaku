@@ -12,7 +12,7 @@ import { EventManagerService } from '~/processors/helper/helper.event.service'
 import { EventPayloadEnricherService } from '~/processors/helper/helper.event-payload.service'
 import { HttpService } from '~/processors/helper/helper.http.service'
 import type { BasicPagerDto } from '~/shared/dto/pager.dto'
-import { isPrivateIp, publicHttpDispatcher } from '~/utils/ssrf.util'
+import { getPublicHttpDispatcher, isPrivateIp } from '~/utils/ssrf.util'
 
 import { WebhookRepository } from './webhook.repository'
 import type { WebhookModel, WebhookRow } from './webhook.types'
@@ -20,6 +20,35 @@ import type { WebhookModel, WebhookRow } from './webhook.types'
 const ACCEPT_EVENTS = new Set(Object.values(BusinessEvents))
 
 type WebhookEventSource = 'admin' | 'visitor' | 'system'
+
+export interface WebhookDeliveryResult {
+  durationMs: number
+  eventId: string
+  responseExcerpt?: string
+  status: number
+  success: boolean
+}
+
+const RESPONSE_EXCERPT_LIMIT = 500
+
+function toResponseExcerpt(data: unknown): string | undefined {
+  if (data == null || data instanceof Blob || data instanceof ArrayBuffer) {
+    return undefined
+  }
+  let text: string | undefined
+  try {
+    text = typeof data === 'string' ? data : JSON.stringify(data)
+  } catch {
+    return undefined
+  }
+  const trimmed = text?.trim()
+  return trimmed ? trimmed.slice(0, RESPONSE_EXCERPT_LIMIT) : undefined
+}
+
+interface DeliveryOptions {
+  retry?: number
+  test?: boolean
+}
 
 function scopeToSource(scope: EventScope): WebhookEventSource {
   const hasVisitor = (scope & EventScope.TO_VISITOR) !== 0
@@ -64,7 +93,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
       enabled: model.enabled,
       scope: model.scope,
     })
-    return await this.sendWebhookEvent(
+    await this.sendWebhookEvent(
       'health_check',
       {},
       {
@@ -103,8 +132,26 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
     }
     await this.webhookRepository.update(id, model)
     const document = await this.webhookRepository.findById(id)
-    if (document)
-      return await this.sendWebhookEvent('health_check', {}, document)
+    if (document) await this.sendWebhookEvent('health_check', {}, document)
+  }
+
+  async testWebhook(id: string, event: string) {
+    const hook = await this.webhookRepository.findById(id)
+    if (!hook) {
+      throw createAppException(AppErrorCode.WEBHOOK_NOT_FOUND, { id })
+    }
+    if (!ACCEPT_EVENTS.has(event as BusinessEvents)) {
+      throw createAppException(AppErrorCode.INVALID_PARAMETER, {
+        message: `Unknown webhook event: ${event}`,
+      })
+    }
+    return this.sendWebhookEvent(
+      event,
+      { test: true, event, triggeredAt: new Date().toISOString() },
+      hook,
+      'admin',
+      { retry: 0, test: true },
+    )
   }
 
   getAllWebhooks() {
@@ -139,7 +186,8 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
     payload: object,
     webhook: WebhookRow & { secret: string },
     source: WebhookEventSource = 'system',
-  ) {
+    options: DeliveryOptions = {},
+  ): Promise<WebhookDeliveryResult> {
     // One stringify for HMAC signing; the dispatched body is parsed back from
     // that same string so the signed bytes and the sent body never diverge, and
     // a non-cloneable value can never throw here.
@@ -159,6 +207,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
         stringifyPayload,
       ),
       'X-Webhook-Source': source,
+      ...(options.test ? { 'X-Webhook-Test': 'true' } : {}),
     }
     const webhookEvent = await this.webhookRepository.logEvent({
       event,
@@ -168,6 +217,21 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
       hookId: webhook.id,
       response: null,
     })
+    const startedAt = Date.now()
+    const finish = (
+      status: number,
+      success: boolean,
+      responseData?: unknown,
+    ): WebhookDeliveryResult => {
+      const responseExcerpt = toResponseExcerpt(responseData)
+      return {
+        durationMs: Date.now() - startedAt,
+        eventId: webhookEvent.id,
+        ...(responseExcerpt === undefined ? {} : { responseExcerpt }),
+        status,
+        success,
+      }
+    }
     try {
       await assertWebhookTargetIsPublic(webhook.payloadUrl)
     } catch (error: any) {
@@ -180,16 +244,16 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
         status: 0,
         success: false,
       })
-      return
+      return finish(0, false)
     }
     try {
       const response = await this.httpService.fetch.raw(webhook.payloadUrl, {
         method: 'POST',
-        dispatcher: publicHttpDispatcher,
+        dispatcher: await getPublicHttpDispatcher(),
         body: clonedPayload,
         headers,
         redirect: 'error',
-        retry: 10,
+        retry: options.retry ?? 10,
       })
       await this.webhookRepository.updateEvent(webhookEvent.id, {
         response: {
@@ -200,20 +264,32 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
         status: response.status,
         success: true,
       })
+      return finish(response.status, true, response._data)
     } catch (error: any) {
       const errResponse = error?.response
       if (!errResponse) {
-        return
+        await this.webhookRepository.updateEvent(webhookEvent.id, {
+          response: {
+            error: 'NETWORK_ERROR',
+            message: error?.message ?? 'Webhook delivery failed',
+            timestamp: Date.now(),
+          },
+          status: 0,
+          success: false,
+        })
+        return finish(0, false)
       }
+      const errData = errResponse._data ?? error.data
       await this.webhookRepository.updateEvent(webhookEvent.id, {
         response: {
           headers: Object.fromEntries(errResponse.headers.entries()),
-          data: errResponse._data ?? error.data,
+          data: errData,
           timestamp: Date.now(),
         },
         status: errResponse.status,
         success: false,
       })
+      return finish(errResponse.status, false, errData)
     }
   }
 

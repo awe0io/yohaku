@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { getDrafts, getDraftStorage } from '~/api/drafts'
@@ -91,9 +92,9 @@ export function DraftsRouteViewContent() {
   })
 
   const openDraft = useCallback(
-    (draft: DraftCard) => {
+    (draft: DraftCard, options?: NavigateOptions) => {
       const qs = searchParams.toString()
-      navigate(`/drafts/${draft.id}${qs ? `?${qs}` : ''}`)
+      navigate(`/drafts/${draft.id}${qs ? `?${qs}` : ''}`, options)
     },
     [navigate, searchParams],
   )
@@ -130,7 +131,7 @@ export function DraftsRouteViewContent() {
     items: drafts,
     onItemFocus: (id) => {
       const draft = drafts.find((d) => d.id === id)
-      if (draft) openDraft(draft)
+      if (draft) openDraft(draft, { replace: true })
     },
     resetOn: [filterType, relation, sort],
     scopeId: FOCUS_SCOPE_ID,
@@ -141,6 +142,13 @@ export function DraftsRouteViewContent() {
   const visibleIds = drafts.map((d) => d.id)
   const allVisibleSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selection.isSelected(id))
+
+  const isEmpty =
+    !draftsQuery.isLoading &&
+    !draftsQuery.isError &&
+    drafts.length === 0 &&
+    filterType === 'all' &&
+    relation === 'all'
 
   const routeContextValue = useMemo(
     () => ({
@@ -156,6 +164,7 @@ export function DraftsRouteViewContent() {
     <DraftsRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
+        empty={isEmpty ? <DraftListEmpty /> : undefined}
         emptyDetail={
           <DraftDetailEmpty
             autoCleanup={autoCleanupQuery.data?.enable}
@@ -197,7 +206,9 @@ export function DraftsRouteViewContent() {
               {draftsQuery.isLoading && drafts.length === 0 ? (
                 <DraftListSkeleton />
               ) : drafts.length === 0 ? (
-                <DraftListEmpty />
+                <p className="px-4 py-8 text-center text-sm text-fg-subtle">
+                  {t('drafts.empty.title')}
+                </p>
               ) : (
                 drafts.map((draft) => (
                   <DraftRow

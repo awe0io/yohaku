@@ -27,6 +27,7 @@ export default definePrerenderPage<{ locale: string }>()({
           })
           return data
         },
+        getNextPageParam: (l) => (l.length > 0 ? l.at(-1)?.id : undefined),
         initialPageParam: undefined as undefined | string,
       })
     } catch (error) {

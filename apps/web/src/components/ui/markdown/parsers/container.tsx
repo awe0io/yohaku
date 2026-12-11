@@ -33,10 +33,17 @@ const BANNER_LABELS: Record<string, string> = {
   caution: 'Caution',
 }
 
-const MarkdownRichBanner: Component<{ content: string; type: string }> = ({
-  content,
-  type,
-}) => {
+interface ContainerMarkdownSecurity {
+  allowsScript?: boolean
+  disabledTypes?: MarkdownToJSX.Options['disabledTypes']
+  disableParsingRawHTML?: boolean
+}
+
+const MarkdownRichBanner: Component<{
+  content: string
+  security?: ContainerMarkdownSecurity
+  type: string
+}> = ({ content, security, type }) => {
   const safeType = BANNER_TYPE_MAP[type.toLowerCase()] || 'note'
   return (
     <div className={`rich-banner rich-banner-${safeType}`}>
@@ -48,8 +55,10 @@ const MarkdownRichBanner: Component<{ content: string; type: string }> = ({
         <div className="rich-banner-content">
           <WrappedElementProvider className="w-full">
             <Markdown
-              allowsScript
+              allowsScript={Boolean(security?.allowsScript)}
               className="w-full [&>p:first-child]:mt-0 [&>p:last-child]:mb-0"
+              disableParsingRawHTML={security?.disableParsingRawHTML}
+              disabledTypes={security?.disabledTypes}
               value={content}
             />
           </WrappedElementProvider>
@@ -59,30 +68,34 @@ const MarkdownRichBanner: Component<{ content: string; type: string }> = ({
   )
 }
 
-const shouldCatchContainerName = [
-  'gallery',
-  'banner',
-  'carousel',
+const shouldCatchContainerName = new RegExp(
+  `^(?:${[
+    'gallery',
+    'banner',
+    'carousel',
 
-  'warn',
-  'error',
-  'danger',
-  'info',
-  'success',
-  'warning',
-  'note',
+    'warn',
+    'error',
+    'danger',
+    'info',
+    'success',
+    'warning',
+    'note',
 
-  'grid',
-  'masonry',
-].join('|')
+    'grid',
+    'masonry',
+  ].join('|')})$`,
+)
 
-export const ContainerRule: MarkdownToJSX.Rule<{
+export const createContainerRule = (
+  security?: ContainerMarkdownSecurity,
+): MarkdownToJSX.Rule<{
   node: {
     type: string
     params: string
     content: string
   }
-}> = {
+}> => ({
   match: (source: string) => {
     const result =
       /^\s*::: *(?<type>.*?) *(?:\{(?<params>.*?)\} *)?\n(?<content>.+?)\s*::: *(?:\n *)+/s.exec(
@@ -92,7 +105,7 @@ export const ContainerRule: MarkdownToJSX.Rule<{
     if (!result) return null
 
     const { type } = result.groups!
-    if (!type || !type.match(shouldCatchContainerName)) return null
+    if (!type || !shouldCatchContainerName.test(type)) return null
     return result
   },
   order: Priority.MED,
@@ -121,7 +134,12 @@ export const ContainerRule: MarkdownToJSX.Rule<{
       case 'success':
       case 'warning': {
         return (
-          <MarkdownRichBanner content={content} key={state?.key} type={type} />
+          <MarkdownRichBanner
+            content={content}
+            key={state?.key}
+            security={security}
+            type={type}
+          />
         )
       }
       case 'banner': {
@@ -133,6 +151,7 @@ export const ContainerRule: MarkdownToJSX.Rule<{
           <MarkdownRichBanner
             content={content}
             key={state?.key}
+            security={security}
             type={params}
           />
         )
@@ -164,9 +183,11 @@ export const ContainerRule: MarkdownToJSX.Rule<{
             return (
               <Grid key={state?.key}>
                 <Markdown
-                  allowsScript
                   removeWrapper
+                  allowsScript={Boolean(security?.allowsScript)}
                   className="w-full [&>p:first-child]:mt-0"
+                  disableParsingRawHTML={security?.disableParsingRawHTML}
+                  disabledTypes={security?.disabledTypes}
                   value={content}
                   overrides={{
                     img: GridMarkdownImage,
@@ -177,11 +198,13 @@ export const ContainerRule: MarkdownToJSX.Rule<{
           }
           case 'images': {
             const imagesSrc = pickImagesFromMarkdown(content).map((r) => r.url)
+            const ratio = rows && cols ? +rows / +cols : 1
+            const safeHeight = Number.isFinite(ratio) && ratio > 0 ? ratio : 1
 
             return (
               <GridMarkdownImages
                 Wrapper={Grid}
-                height={rows && cols ? +rows / +cols : 1}
+                height={safeHeight}
                 imagesSrc={imagesSrc}
                 key={state?.key}
               />
@@ -219,7 +242,9 @@ export const ContainerRule: MarkdownToJSX.Rule<{
       </div>
     )
   },
-}
+})
+
+export const ContainerRule = createContainerRule()
 
 /**
  * gallery container

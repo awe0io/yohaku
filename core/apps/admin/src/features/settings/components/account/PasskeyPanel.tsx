@@ -7,6 +7,7 @@ import { deletePasskey, listPasskeys } from '~/api/auth'
 import { getOption, patchOption } from '~/api/options'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { FormSwitch } from '~/ui/primitives/switch'
@@ -112,7 +113,7 @@ export function PasskeyPanel() {
 
   return (
     <>
-      <div className="border-b border-neutral-100 p-4 dark:border-neutral-900">
+      <div className="border-b border-border p-4">
         <FormSwitch
           checked={Boolean(authSecurityQuery.data?.disablePasswordLogin)}
           description={t('settings.passkey.switch.disablePasswordDescription')}
@@ -129,7 +130,7 @@ export function PasskeyPanel() {
           }}
         />
       </div>
-      <div className="border-b border-neutral-100 p-4 dark:border-neutral-900">
+      <div className="border-b border-border p-4">
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -151,7 +152,7 @@ export function PasskeyPanel() {
       </div>
       <Scroll className="flex-1">
         {passkeysQuery.isLoading ? (
-          <div className="p-4 text-sm text-neutral-500">
+          <div className="p-4 text-sm text-fg-subtle">
             {t('settings.common.loading')}
           </div>
         ) : (passkeysQuery.data ?? []).length === 0 ? (
@@ -160,7 +161,7 @@ export function PasskeyPanel() {
             label={t('settings.passkey.empty')}
           />
         ) : (
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+          <div className="divide-y divide-border">
             {passkeysQuery.data?.map((passkey) => (
               <div
                 className="flex items-center justify-between gap-3 p-4"
@@ -170,20 +171,22 @@ export function PasskeyPanel() {
                   <h3 className="truncate text-sm font-medium">
                     {passkey.name || passkey.id}
                   </h3>
-                  <p className="mt-1 truncate font-mono text-xs text-neutral-500">
+                  <p className="mt-1 truncate font-mono text-xs text-fg-subtle">
                     {passkey.credentialID}
                   </p>
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-fg-subtle">
                     {t('settings.passkey.createdAt', {
                       time: formatDateTime(passkey.createdAt),
                     })}
                   </p>
                 </div>
                 <Button
-                  onClick={() => {
-                    if (window.confirm(t('settings.passkey.confirm.delete'))) {
-                      deleteMutation.mutate(passkey.id)
-                    }
+                  onClick={async () => {
+                    const ok = await confirmDialog({
+                      destructive: true,
+                      title: t('settings.passkey.confirm.delete'),
+                    })
+                    if (ok) deleteMutation.mutate(passkey.id)
                   }}
                   type="button"
                   variant="subtle"

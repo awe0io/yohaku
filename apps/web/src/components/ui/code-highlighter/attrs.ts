@@ -1,3 +1,9 @@
+const stripQuotedAttrs = (attrs: string) =>
+  attrs.replaceAll(/\b\w+="[^"]*"/g, ' ')
+
+const hasFlagToken = (attrs: string, flag: string) =>
+  new RegExp(`(?:^|\\s)${flag}(?:\\s|$)`).test(stripQuotedAttrs(attrs))
+
 export const parseFilenameFromAttrs = (attrs: string) => {
   // filename=""
 
@@ -10,8 +16,9 @@ export const parseFilenameFromAttrs = (attrs: string) => {
 
 export const parseShouldCollapsedFromAttrs = (attrs: string) =>
   // collapsed
-  attrs.includes('collapsed') || !attrs.includes('expand')
-export const isRenderInShadowDOM = (attrs: string) => attrs.includes('shadow')
+  hasFlagToken(attrs, 'collapsed') || !hasFlagToken(attrs, 'expand')
+export const isRenderInShadowDOM = (attrs: string) =>
+  hasFlagToken(attrs, 'shadow')
 
 export const shouldInjectHostStyles = (attrs: string) =>
-  attrs.includes('with-styles')
+  hasFlagToken(attrs, 'with-styles')

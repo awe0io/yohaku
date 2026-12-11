@@ -2,11 +2,10 @@
 import clsx from 'clsx'
 import Image from 'next/image'
 import type { FC } from 'react'
-import { memo, useEffect, useRef } from 'react'
+import { memo } from 'react'
 
 import { LazyLoad } from '~/components/common/Lazyload'
 import { isVideoExt } from '~/lib/mine-type'
-import { getPhotoZoom } from '~/lib/photo-zoom'
 import { useMarkdownImageRecord } from '~/providers/article/MarkdownImageRecordProvider'
 import {
   useWrappedElementSize,
@@ -15,8 +14,9 @@ import {
 
 import { Divider } from '../../divider/Divider'
 import { ImagePlaceholder } from '../../image/ImagePlaceholder'
+import { PhotoZoom } from '../../image/PhotoZoom'
 import { FixedZoomedImage } from '../../image/ZoomedImage'
-import { useZoomGroupId, ZoomGroup } from '../../image/ZoomGroup'
+import { ZoomGroup } from '../../image/ZoomGroup'
 import { Video } from './video'
 
 export const MarkdownImage = (props: { src: string; alt?: string }) => {
@@ -91,27 +91,9 @@ export const GridMarkdownImages: FC<{
 
 const GridZoomImage: FC<{ src: string }> = memo(({ src }) => {
   const { accent, height, width, thumbhash } = useMarkdownImageRecord(src) || {}
-  const imageEl = useRef<HTMLImageElement>(null)
   const wGreaterThanH = width && height ? width > height : true
-  const groupId = useZoomGroupId()
 
   const ImageComponent = height && width ? Image : 'img'
-
-  useEffect(() => {
-    const $img = imageEl.current
-    if (!$img) return
-    const zoom = getPhotoZoom()
-    if (groupId) {
-      $img.dataset.zoomGroup = groupId
-    }
-    zoom.attach($img)
-    return () => {
-      zoom.detach($img)
-      if (groupId) {
-        delete $img.dataset.zoomGroup
-      }
-    }
-  }, [groupId])
 
   return (
     <div
@@ -127,18 +109,26 @@ const GridZoomImage: FC<{ src: string }> = memo(({ src }) => {
         />
       )}
       <LazyLoad offset={30}>
-        <ImageComponent
-          alt=""
-          height={height}
-          loading="lazy"
-          ref={imageEl}
+        <PhotoZoom
+          className="size-full"
           src={src}
+          alt=""
+          accent={accent}
           width={width}
-          className={clsx(
-            'm-0! max-w-max object-cover',
-            wGreaterThanH ? 'h-full' : 'w-full',
-          )}
-        />
+          height={height}
+        >
+          <ImageComponent
+            alt=""
+            height={height}
+            loading="lazy"
+            src={src}
+            width={width}
+            className={clsx(
+              'm-0! max-w-max object-cover',
+              wGreaterThanH ? 'h-full' : 'w-full',
+            )}
+          />
+        </PhotoZoom>
       </LazyLoad>
     </div>
   )

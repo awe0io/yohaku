@@ -98,15 +98,15 @@ export default async function LocaleLayout({ children, params }: Props) {
   const currentLocale = locale as Locale
   const localeFontStyle = getLocaleFontStyle(currentLocale)
 
-  const messages = await getMessages({ locale: currentLocale })
+  const dataPromise = fetchAggregationData({ locale: currentLocale }).catch(
+    (err) => new PreRenderError(err.message),
+  )
+  const messagesPromise = getMessages({ locale: currentLocale })
   const tError = await getTranslations({
     locale: currentLocale,
     namespace: 'error',
   })
-
-  const data = await fetchAggregationData({ locale: currentLocale }).catch(
-    (err) => new PreRenderError(err.message),
-  )
+  const [messages, data] = await Promise.all([messagesPromise, dataPromise])
 
   if (data instanceof PreRenderError) {
     return (

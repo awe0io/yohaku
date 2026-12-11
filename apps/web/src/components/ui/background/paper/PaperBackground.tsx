@@ -146,6 +146,10 @@ export const PaperBackground: FC<PaperBackgroundProps> = (props) => {
       return true
     }
     const loop = (nowMs: number) => {
+      if (document.hidden) {
+        frame = 0
+        return
+      }
       frame = requestAnimationFrame(loop)
       if (nowMs - last < FRAME_MS) return
       const dt = Math.min(0.1, (nowMs - last) / 1000)
@@ -245,14 +249,23 @@ export const PaperBackground: FC<PaperBackgroundProps> = (props) => {
       renderer.render(latest, now)
     }
 
+    const onVisibilityChange = () => {
+      if (!document.hidden && alive && frame === 0) {
+        last = performance.now()
+        frame = requestAnimationFrame(loop)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
     boot()
-    frame = requestAnimationFrame(loop)
+    frame = document.hidden ? 0 : requestAnimationFrame(loop)
 
     return () => {
       alive = false
       eggBridge.ready = false
       eggBridge.paper = null
       cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.clearTimeout(resizeTimer)
       resizeObserver.disconnect()
       canvas.removeEventListener('webglcontextlost', onLost)

@@ -1,13 +1,23 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { createContext, use, useId } from 'react'
+import { createContext, use, useState } from 'react'
 
-const ZoomGroupContext = createContext<string | null>(null)
+import type { PhotoGallery } from '~/lib/photo-zoom'
+import { createPhotoGallery } from '~/lib/photo-zoom'
 
-export const useZoomGroupId = (): string | null => use(ZoomGroupContext)
+import { PhotoLightbox } from './PhotoLightbox'
+
+const ZoomGroupContext = createContext<PhotoGallery | null>(null)
+
+export const usePhotoGallery = () => use(ZoomGroupContext)
 
 export const ZoomGroup = ({ children }: { children: ReactNode }) => {
-  const id = useId()
-  return <ZoomGroupContext value={id}>{children}</ZoomGroupContext>
+  const [gallery] = useState(createPhotoGallery)
+  return (
+    <ZoomGroupContext value={gallery}>
+      {children}
+      <PhotoLightbox gallery={gallery} />
+    </ZoomGroupContext>
+  )
 }

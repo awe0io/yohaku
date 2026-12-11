@@ -30,10 +30,7 @@ const getNoteData = async (params: NoteParams, lang?: string) => {
   const query = queries.note.byNid(id, password, lang)
 
   const data = await getQueryClient()
-    .fetchQuery({
-      ...query,
-      staleTime: 0,
-    })
+    .fetchQuery(query)
     .catch(requestErrorHandler)
   return data as NoteWrappedPayloadWithMeta
 }

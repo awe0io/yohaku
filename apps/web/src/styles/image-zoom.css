@@ -1,22 +1,457 @@
-@reference "tailwindcss";
-
-:root {
-  --lumeo-overlay-bg: var(--color-paper);
-  --lumeo-ink: var(--color-neutral-9);
-  --lumeo-ink-subtle: var(--color-neutral-7);
-  --lumeo-accent: var(--a, var(--color-accent));
-  --lumeo-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
-  --lumeo-font-serif: var(--font-serif);
+.photo-zoom-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  vertical-align: middle;
+  cursor: zoom-in;
 }
 
-.dark {
-  --lumeo-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+.photo-zoom-trigger:focus-visible img {
+  outline: 2px solid var(--color-neutral-9);
+  outline-offset: 4px;
 }
 
-.medium-zoom-overlay {
-  z-index: 99;
+.photo-lightbox-portal {
+  --photo-caption-space: 88px;
+  --photo-page-duration: 520ms;
+  position: relative;
+  z-index: 1000;
+  color: var(--color-neutral-9);
+  font-family: var(--font-sans);
 }
 
-.medium-zoom-image--opened {
-  z-index: 100;
+.photo-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(
+    in oklab,
+    var(--photo-accent, var(--color-paper)) 6%,
+    var(--color-paper)
+  );
+  opacity: 0;
+  transition:
+    background-color var(--photo-page-duration) ease,
+    opacity 180ms ease-in;
+}
+
+.photo-lightbox-backdrop[data-open] {
+  opacity: calc(1 - var(--lightbox-pull-progress, 0));
+  transition:
+    background-color var(--photo-page-duration) ease,
+    opacity 220ms ease-out;
+}
+
+@starting-style {
+  .photo-lightbox-backdrop[data-open] {
+    opacity: 0;
+  }
+}
+
+.photo-lightbox-backdrop[data-pulling] {
+  transition: background-color var(--photo-page-duration) ease;
+}
+
+.photo-lightbox-content {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.photo-lightbox-slides {
+  flex: 1;
+  min-height: 0;
+}
+
+.photo-lightbox-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: 100%;
+  padding: 72px 128px 116px;
+}
+
+.photo-lightbox-content[data-single] .photo-lightbox-slide {
+  padding-bottom: 40px;
+}
+
+.photo-lightbox-slide > [data-ramka-item] {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-lightbox-shift {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+.photo-lightbox-print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* ramka writes width/height 100% inline on Zoom; the print sizes it to the photo so the caption sits
+   right under the image. */
+.photo-lightbox-zoom {
+  flex: none;
+  width: min(
+    100cqw,
+    (100cqh - var(--photo-caption-space)) * var(--photo-ratio, 1)
+  ) !important;
+  height: auto !important;
+  aspect-ratio: var(--photo-ratio, 1);
+}
+
+.photo-lightbox-zoom[data-click-zoom='in'] [data-ramka-media] {
+  cursor: zoom-in;
+}
+
+/* ramka writes cursor: grab inline while zoomed; on a mouse a still click zooms back out. */
+.photo-lightbox-zoom[data-click-zoom][data-zoom],
+.photo-lightbox-zoom[data-click-zoom][data-zoom] [data-ramka-media] {
+  cursor: zoom-out !important;
+}
+
+.photo-lightbox-zoom[data-click-zoom][data-dragging],
+.photo-lightbox-zoom[data-click-zoom][data-dragging] [data-ramka-media] {
+  cursor: grabbing !important;
+}
+
+.photo-lightbox-shift[data-unsized] .photo-lightbox-zoom {
+  flex: 1 1 auto;
+  width: 100% !important;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.photo-lightbox-zoom [data-ramka-media] {
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--color-hair),
+    0 4px 24px rgba(0, 0, 0, 0.05);
+  pointer-events: auto;
+}
+
+.photo-lightbox-zoom img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.photo-lightbox-content[data-zoomed] .photo-lightbox-zoom [data-ramka-media] {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.photo-lightbox-caption {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: min(100%, 70ch);
+  max-height: calc(11px + 4.8em);
+  margin-top: 18px;
+  overflow-y: auto;
+  color: var(--color-neutral-8);
+  font: 15px/1.6 var(--font-serif);
+  letter-spacing: 0.02em;
+  text-align: center;
+  user-select: text;
+}
+
+.photo-lightbox-caption::before {
+  content: '';
+  flex: none;
+  width: 80px;
+  height: 1px;
+  background: var(--color-neutral-4);
+}
+
+.photo-lightbox-exif {
+  flex: none;
+  margin: 6px 0 0;
+  color: var(--color-neutral-6);
+  font: 12px/1.5 var(--font-mono);
+  letter-spacing: 0;
+  animation: photo-lightbox-fade-in 200ms ease-out;
+}
+
+@keyframes photo-lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.photo-lightbox-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px 0 28px;
+  pointer-events: none;
+  transition: background-color 200ms ease;
+}
+
+.photo-lightbox-bar > * {
+  pointer-events: auto;
+}
+
+.photo-lightbox-counter {
+  color: var(--color-neutral-7);
+  font: 13px/1.54 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.photo-lightbox-tools {
+  display: flex;
+  gap: 2px;
+  color: var(--color-neutral-6);
+}
+
+.photo-lightbox-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+.photo-lightbox-button:hover:not([data-disabled]) {
+  background: var(--color-neutral-2);
+  color: var(--color-neutral-9);
+}
+
+.photo-lightbox-zoom-out,
+.photo-lightbox-content[data-zoomed] .photo-lightbox-zoom-in {
+  display: none;
+}
+
+.photo-lightbox-content[data-zoomed] .photo-lightbox-zoom-out {
+  display: grid;
+}
+
+.photo-lightbox-button[data-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.photo-lightbox-button:focus-visible,
+.photo-lightbox-edge:focus-visible,
+.photo-lightbox-thumbnail:focus-visible {
+  outline: 2px solid var(--color-neutral-9);
+  outline-offset: 2px;
+}
+
+.photo-lightbox-edge {
+  position: absolute;
+  top: 64px;
+  bottom: 64px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 120px;
+  padding: 0 24px;
+  border: 0;
+  background: transparent;
+  color: var(--color-neutral-6);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+.photo-lightbox-edge:hover {
+  color: var(--color-neutral-9);
+}
+
+.photo-lightbox-previous {
+  inset-inline-start: 0;
+  justify-content: flex-start;
+}
+
+.photo-lightbox-next {
+  inset-inline-end: 0;
+  justify-content: flex-end;
+}
+
+.photo-lightbox-edge[data-disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo-lightbox-thumbnails {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100% - 256px);
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  translate: -50% 0;
+  transition: opacity 200ms ease;
+}
+
+.photo-lightbox-thumbnail {
+  flex: none;
+  width: calc(40px * var(--ratio, 1));
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-neutral-3);
+  opacity: 0.45;
+  cursor: pointer;
+  transition:
+    opacity 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.photo-lightbox-thumbnail:hover {
+  opacity: 0.75;
+}
+
+.photo-lightbox-thumbnail[data-active] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--color-paper),
+    0 0 0 3px var(--color-neutral-8);
+}
+
+.photo-lightbox-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-lightbox-dots {
+  display: none;
+}
+
+.photo-lightbox-content[data-zoomed] .photo-lightbox-bar {
+  background: linear-gradient(var(--color-paper), transparent);
+}
+
+.photo-lightbox-content[data-zoomed]
+  :is(
+    .photo-lightbox-counter,
+    .photo-lightbox-edge,
+    .photo-lightbox-thumbnails,
+    .photo-lightbox-caption,
+    .photo-lightbox-exif,
+    .photo-lightbox-dots
+  ),
+.photo-lightbox-content:is([data-pulling], [data-pull-dismissing])
+  :is(
+    .photo-lightbox-bar,
+    .photo-lightbox-edge,
+    .photo-lightbox-thumbnails,
+    .photo-lightbox-dots
+  ) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+@media (width < 640px) {
+  .photo-lightbox-portal {
+    --photo-caption-space: 96px;
+  }
+
+  .photo-lightbox-slide,
+  .photo-lightbox-content[data-single] .photo-lightbox-slide {
+    padding: 120px 16px;
+  }
+
+  .photo-lightbox-zoom [data-ramka-media] {
+    border-radius: 4px;
+  }
+
+  .photo-lightbox-caption {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .photo-lightbox-bar {
+    top: env(safe-area-inset-top, 0px);
+    height: 48px;
+    padding: 0 10px 0 20px;
+  }
+
+  .photo-lightbox-zoom-in,
+  .photo-lightbox-content[data-zoomed] .photo-lightbox-zoom-out,
+  .photo-lightbox-edge,
+  .photo-lightbox-thumbnails {
+    display: none;
+  }
+
+  .photo-lightbox-close svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .photo-lightbox-dots {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .photo-lightbox-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--color-neutral-4);
+    transition: background-color 200ms ease;
+  }
+
+  .photo-lightbox-dots i[data-active] {
+    background: var(--color-neutral-7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-lightbox-portal *,
+  .photo-lightbox-portal *::before,
+  .photo-lightbox-portal *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

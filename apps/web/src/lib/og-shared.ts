@@ -40,7 +40,7 @@ async function loadFont(fileNames: string[]): Promise<ArrayBuffer | null> {
 }
 
 const cjkRegex =
-  /[\u{3040}-\u{30FF}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{F900}-\u{FAFF}]/u
+  /[\u{1100}-\u{11FF}\u{3040}-\u{30FF}\u{3130}-\u{318F}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{AC00}-\u{D7AF}\u{F900}-\u{FAFF}\u{20000}-\u{2A6DF}]/u
 
 export const isLatinOnly = (value?: string) => {
   if (!value) return true
@@ -92,37 +92,47 @@ export interface OgFontBundle {
   }[]
 }
 
-export const loadOgFonts = async (useGeist: boolean): Promise<OgFontBundle> => {
-  const fontFamily = isVercel
-    ? 'system-ui, sans-serif'
-    : useGeist
-      ? 'Geist, system-ui, sans-serif'
-      : '"LXGW WenKai", system-ui, sans-serif'
+const ogFontBundleCache = new Map<boolean, Promise<OgFontBundle>>()
 
-  const [regular, bold] = await Promise.all([
-    useGeist ? loadFont(geistRegularFonts) : loadFont(lxgwRegularFonts),
-    useGeist ? loadFont(geistSemiBoldFonts) : loadFont(lxgwMediumFonts),
-  ])
-  const resolvedBold = bold ?? regular
-  const name = useGeist ? 'Geist' : 'LXGW WenKai'
+export const loadOgFonts = (useGeist: boolean): Promise<OgFontBundle> => {
+  const cached = ogFontBundleCache.get(useGeist)
+  if (cached) return cached
 
-  return {
-    fontFamily,
-    fonts: [
-      regular && {
-        name,
-        data: regular,
-        weight: 400 as const,
-        style: 'normal' as const,
-      },
-      resolvedBold && {
-        name,
-        data: resolvedBold,
-        weight: 600 as const,
-        style: 'normal' as const,
-      },
-    ].filter(Boolean) as OgFontBundle['fonts'],
-  }
+  const promise = (async (): Promise<OgFontBundle> => {
+    const fontFamily = isVercel
+      ? 'system-ui, sans-serif'
+      : useGeist
+        ? 'Geist, system-ui, sans-serif'
+        : '"LXGW WenKai", system-ui, sans-serif'
+
+    const [regular, bold] = await Promise.all([
+      useGeist ? loadFont(geistRegularFonts) : loadFont(lxgwRegularFonts),
+      useGeist ? loadFont(geistSemiBoldFonts) : loadFont(lxgwMediumFonts),
+    ])
+    const resolvedBold = bold ?? regular
+    const name = useGeist ? 'Geist' : 'LXGW WenKai'
+
+    return {
+      fontFamily,
+      fonts: [
+        regular && {
+          name,
+          data: regular,
+          weight: 400 as const,
+          style: 'normal' as const,
+        },
+        resolvedBold && {
+          name,
+          data: resolvedBold,
+          weight: 600 as const,
+          style: 'normal' as const,
+        },
+      ].filter(Boolean) as OgFontBundle['fonts'],
+    }
+  })()
+
+  ogFontBundleCache.set(useGeist, promise)
+  return promise
 }
 
 export const hashSeed = (input: string) => {

@@ -56,6 +56,17 @@ export function AIProviderDrawer(props: {
   const [testing, setTesting] = useState(false)
   const [lobeHubConnected, setLobeHubConnected] = useState(false)
   const provider = props.provider
+  const [snapshot, setSnapshot] = useState<AIProviderConfig | null>(provider)
+  const [snapshotId, setSnapshotId] = useState(provider?.id ?? null)
+  if ((provider?.id ?? null) !== snapshotId) {
+    setSnapshotId(provider?.id ?? null)
+    setSnapshot(provider)
+  }
+
+  const cancel = () => {
+    if (snapshot) props.onChange(snapshot)
+    props.onClose()
+  }
   const decisionEnabled = provider?.type === 'typesafe'
   const textEnabled = provider?.capabilities?.text ?? true
   const matchedPreset = provider ? findAIProviderPreset(provider) : undefined
@@ -205,8 +216,11 @@ export function AIProviderDrawer(props: {
                 </Button>
               </>
             ) : null}
+            <Button onClick={cancel} type="button" variant="subtle">
+              {t('common.cancel')}
+            </Button>
             <Button onClick={props.onClose} type="button">
-              {t('common.close')}
+              {t('common.done')}
             </Button>
           </>
         ) : null
@@ -225,7 +239,7 @@ export function AIProviderDrawer(props: {
             onCheckedChange={(enabled) => props.onChange({ enabled })}
           />
           {!isLobeHub ? (
-            <div className="space-y-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+            <div className="space-y-3 rounded-xl border border-border p-3">
               {decisionEnabled ? (
                 <p className="text-sm text-fg">
                   {t('settings.ai.capability.decision')}

@@ -2,10 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-import { getWebhookDispatches, redispatchWebhook } from '~/api/webhooks'
+import {
+  clearWebhookDispatches,
+  getWebhookDispatches,
+  redispatchWebhook,
+} from '~/api/webhooks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -38,8 +43,7 @@ export function WebhookDispatches(props: { webhookId: string }) {
   }, [props.webhookId])
 
   const redispatchMutation = useMutation({
-    mutationFn: (eventId: string) =>
-      redispatchWebhook(props.webhookId, eventId),
+    mutationFn: (eventId: string) => redispatchWebhook(eventId),
     onSuccess: async () => {
       toast.success(t('webhooks.toast.redispatched'))
       await queryClient.invalidateQueries({
@@ -51,34 +55,74 @@ export function WebhookDispatches(props: { webhookId: string }) {
     },
   })
 
+  const clearMutation = useMutation({
+    mutationFn: () => clearWebhookDispatches(props.webhookId),
+    onSuccess: async () => {
+      toast.success(t('webhooks.toast.cleared'))
+      setPage(1)
+      setExpandedId(null)
+      await queryClient.invalidateQueries({
+        queryKey: adminQueryKeys.webhooks.dispatchesRoot(props.webhookId),
+      })
+    },
+    onError: () => {
+      toast.error(t('webhooks.toast.clearFailed'))
+    },
+  })
+
+  const requestClear = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('webhooks.dispatch.clearConfirm'),
+      description: t('webhooks.dispatch.clearDescription', {
+        count: pagination?.total ?? 0,
+      }),
+      destructive: true,
+      title: t('webhooks.dispatch.clearTitle'),
+    })
+    if (ok) clearMutation.mutate()
+  }
+
   const dispatches = dispatchesQuery.data?.data ?? []
   const pagination = dispatchesQuery.data?.pagination
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden border-t border-neutral-200 dark:border-neutral-800">
+    <section className="flex min-h-0 flex-col overflow-hidden border-t border-border">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
-        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="text-base font-semibold text-fg">
           {t('webhooks.dispatch.title')}
         </h2>
-        {pagination ? (
-          <span className="text-xs text-neutral-400">
-            {t('webhooks.dispatch.totalSuffix', { count: pagination.total })}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {pagination ? (
+            <span className="text-xs text-fg-subtle tabular-nums">
+              {t('webhooks.dispatch.totalSuffix', { count: pagination.total })}
+            </span>
+          ) : null}
+          {pagination && pagination.total > 0 ? (
+            <Button
+              className="h-8 px-2 text-danger"
+              disabled={clearMutation.isPending}
+              onClick={() => void requestClear()}
+              type="button"
+              variant="subtle"
+            >
+              {t('webhooks.dispatch.clear')}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <Scroll className="flex-1">
         {dispatchesQuery.isLoading && dispatches.length === 0 ? (
           <div className="flex justify-center py-20">
-            <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-950 dark:border-neutral-700 dark:border-t-neutral-100" />
+            <div className="size-6 animate-spin rounded-full border-2 border-border-strong border-t-fg" />
           </div>
         ) : dispatches.length === 0 ? (
-          <div className="py-20 text-center text-sm text-neutral-400">
+          <div className="py-20 text-center text-sm text-fg-subtle">
             {t('webhooks.dispatch.empty')}
           </div>
         ) : (
@@ -99,7 +143,7 @@ export function WebhookDispatches(props: { webhookId: string }) {
       </Scroll>
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="flex items-center justify-center gap-2 border-t border-neutral-200 py-2 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+        <div className="flex items-center justify-center gap-2 border-t border-border py-2 text-sm text-fg-subtle">
           <Button
             disabled={page <= 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}

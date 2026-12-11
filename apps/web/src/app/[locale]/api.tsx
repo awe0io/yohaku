@@ -1,5 +1,6 @@
 import { type AggregateRootWithTheme } from '@mx-space/api-client'
 import { getLocale } from 'next-intl/server'
+import { cache } from 'react'
 
 import { defaultThemeConfig } from '~/app.default.theme-config'
 import { appStaticConfig } from '~/app.static.config'
@@ -31,6 +32,28 @@ const withMergedTheme = (
       : defaultThemeConfig,
   }) as AggregationDataPayload
 
+const fetchAggregationDataCached = cache(
+  async (
+    resolvedLocale: string,
+    effectiveRevalidate: number,
+  ): Promise<AggregationDataPayload> => {
+    const data = await apiClient.aggregate.getAggregateData<AppThemeConfig>(
+      'yohaku',
+      {
+        lang: resolvedLocale,
+        next: withCacheTag(
+          AGGREGATE_CACHE_TAG,
+          effectiveRevalidate > 0
+            ? { revalidate: effectiveRevalidate }
+            : undefined,
+        ),
+      },
+    )
+
+    return withMergedTheme(data as unknown as AggregateRootWithThemeCompat)
+  },
+)
+
 export const fetchAggregationData = async ({
   locale,
   revalidate,
@@ -39,18 +62,5 @@ export const fetchAggregationData = async ({
   revalidate?: number
 } = {}): Promise<AggregationDataPayload> => {
   const resolvedLocale = await resolveLocaleOverride(locale, getLocale)
-  const data = await apiClient.aggregate.getAggregateData<AppThemeConfig>(
-    'yohaku',
-    {
-      lang: resolvedLocale,
-      next: withCacheTag(
-        AGGREGATE_CACHE_TAG,
-        (revalidate ?? cacheTime) > 0
-          ? { revalidate: revalidate ?? cacheTime }
-          : undefined,
-      ),
-    },
-  )
-
-  return withMergedTheme(data as unknown as AggregateRootWithThemeCompat)
+  return fetchAggregationDataCached(resolvedLocale, revalidate ?? cacheTime)
 }

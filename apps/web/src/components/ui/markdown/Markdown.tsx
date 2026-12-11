@@ -34,7 +34,7 @@ import {
   LinkCardVariant,
   useLinkCardEnrichment,
 } from '../link-card'
-import { ContainerRule } from './parsers/container'
+import { createContainerRule } from './parsers/container'
 import { InsertRule } from './parsers/ins'
 import { KateXBlockRule, KateXRule } from './parsers/katex'
 import { MentionRule } from './parsers/mention'
@@ -167,6 +167,21 @@ export const Markdown: FC<MdProps & MarkdownToJSX.Options & PropsWithChildren> =
 
     const MHeader = useMemo(() => createMarkdownHeadingComponent(), [])
     const webHost = useWebHost()
+    const stableRestRef = useRef(rest)
+    const restKeys = Object.keys(rest)
+    const prevRest = stableRestRef.current
+    const prevRestKeys = Object.keys(prevRest)
+    if (
+      restKeys.length !== prevRestKeys.length ||
+      restKeys.some(
+        (key) =>
+          (rest as Record<string, unknown>)[key] !==
+          (prevRest as Record<string, unknown>)[key],
+      )
+    ) {
+      stableRestRef.current = rest
+    }
+    const stableRest = stableRestRef.current
 
     const node = useMemo(() => {
       const mdContent = debugValue || value || props.children
@@ -360,10 +375,14 @@ export const Markdown: FC<MdProps & MarkdownToJSX.Options & PropsWithChildren> =
           ins: InsertRule,
           kateX: KateXRule,
           kateXBlock: KateXBlockRule,
-          container: ContainerRule,
+          container: createContainerRule({
+            allowsScript,
+            disableParsingRawHTML: stableRest.disableParsingRawHTML,
+            disabledTypes: stableRest.disabledTypes,
+          }),
           ...extendsRules,
         },
-        ...rest,
+        ...stableRest,
       })
 
       return mdElement
@@ -374,7 +393,7 @@ export const Markdown: FC<MdProps & MarkdownToJSX.Options & PropsWithChildren> =
       overrides,
       extendsRules,
       renderers,
-      rest,
+      stableRest,
       MHeader,
     ])
 

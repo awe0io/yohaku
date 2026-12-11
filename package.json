@@ -23,18 +23,18 @@
   },
   "devDependencies": {
     "@innei/prettier": "1.0.0",
-    "@lobehub/oxlint-config": "^4.0.0",
-    "@types/node": "26.6.5",
-    "@typescript/native-preview": "npm:tsrs@0.22.0-ts7.1.0-beta",
+    "@lobehub/oxlint-config": "^4.0.1",
+    "@types/node": "26.6.11",
+    "@typescript/native-preview": "npm:tsrs@7.1.0-rc.1",
     "fast-xml-parser": "^5.12.1",
-    "knip": "^6.46.0",
-    "lint-staged": "17.6.0",
+    "knip": "^6.53.0",
+    "lint-staged": "17.7.0",
     "oxlint": "^1.96.0",
-    "prettier": "3.9.10",
+    "prettier": "3.10.2",
     "simple-git-hooks": "2.14.0",
     "taze": "21.3.0",
-    "tsrs": "0.22.0-ts7.1.0-beta",
-    "vitest": "^5.1.1"
+    "tsrs": "7.1.0-rc.1",
+    "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"

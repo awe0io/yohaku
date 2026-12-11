@@ -7,6 +7,7 @@ import { resetAllCollections } from '~/data/resource/collection'
 import { IpInfoPopover } from '~/features/_shared/components/ip-info-popover'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { authClient } from '~/utils/authjs/auth'
 import { cn } from '~/utils/cn'
@@ -86,10 +87,14 @@ export function SessionSection() {
         sessions.length > 1 ? (
           <Button
             disabled={revokeOthersMutation.isPending}
-            onClick={() => {
-              if (window.confirm(t('settings.session.confirm.revokeOthers'))) {
-                revokeOthersMutation.mutate()
-              }
+            onClick={async () => {
+              const ok = await confirmDialog({
+                description: t('settings.session.confirm.revokeOthers'),
+                destructive: true,
+                requireText: 'revoke',
+                title: t('settings.session.action.revokeOthers'),
+              })
+              if (ok) revokeOthersMutation.mutate()
             }}
             type="button"
             variant="subtle"
@@ -106,13 +111,13 @@ export function SessionSection() {
         </span>
       }
     >
-      <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+      <div className="divide-y divide-border">
         {sessionsQuery.isLoading ? (
-          <div className="py-3 text-sm text-neutral-500">
+          <div className="py-3 text-sm text-fg-subtle">
             {t('settings.common.loading')}
           </div>
         ) : sessions.length === 0 ? (
-          <div className="py-3 text-sm text-neutral-500">
+          <div className="py-3 text-sm text-fg-subtle">
             {t('settings.session.empty')}
           </div>
         ) : (
@@ -126,8 +131,8 @@ export function SessionSection() {
                         className={cn(
                           'rounded px-1.5 py-0.5 text-xs',
                           session.current
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                            : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-900',
+                            ? 'bg-success-soft text-success'
+                            : 'bg-surface-inset text-fg-subtle',
                         )}
                       >
                         {session.current
@@ -136,13 +141,13 @@ export function SessionSection() {
                       </span>
                       {session.ip ? (
                         <IpInfoPopover
-                          className="inline-flex min-w-0 items-center gap-1 text-xs text-neutral-500 hover:underline dark:text-neutral-400"
+                          className="inline-flex min-w-0 items-center gap-1 text-xs text-fg-subtle hover:underline"
                           ip={session.ip}
                           trigger={
                             <>
                               <Globe
                                 aria-hidden="true"
-                                className="size-3 shrink-0 text-neutral-400"
+                                className="size-3 shrink-0 text-fg-subtle"
                               />
                               <span>{session.ip}</span>
                             </>
@@ -150,10 +155,10 @@ export function SessionSection() {
                         />
                       ) : null}
                     </div>
-                    <p className="mt-2 truncate font-mono text-xs text-neutral-600 dark:text-neutral-300">
+                    <p className="mt-2 truncate font-mono text-xs text-fg-muted">
                       {session.ua || 'Unknown user agent'}
                     </p>
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <p className="mt-1 text-xs text-fg-subtle">
                       {session.current
                         ? t('settings.session.activeAt', {
                             time: formatDateTime(session.lastActiveAt),
@@ -165,16 +170,14 @@ export function SessionSection() {
                   </div>
                   <Button
                     disabled={deleteMutation.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          session.current
-                            ? t('settings.session.confirm.signOut')
-                            : t('settings.session.confirm.kick'),
-                        )
-                      ) {
-                        deleteMutation.mutate(session)
-                      }
+                    onClick={async () => {
+                      const ok = await confirmDialog({
+                        destructive: true,
+                        title: session.current
+                          ? t('settings.session.confirm.signOut')
+                          : t('settings.session.confirm.kick'),
+                      })
+                      if (ok) deleteMutation.mutate(session)
                     }}
                     type="button"
                     variant="subtle"
@@ -189,7 +192,7 @@ export function SessionSection() {
             {sessions.length > 5 ? (
               <div className="py-3">
                 <button
-                  className="flex w-full items-center justify-center text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100"
+                  className="flex w-full items-center justify-center text-sm text-fg-subtle transition-colors hover:text-fg"
                   onClick={() => setExpanded((current) => !current)}
                   type="button"
                 >

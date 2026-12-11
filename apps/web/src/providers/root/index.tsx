@@ -6,6 +6,7 @@ import type { JSX, PropsWithChildren } from 'react'
 
 import { FaviconSwitcher } from '~/components/common/FaviconSwitcher'
 import { PeekPortal } from '~/components/modules/peek/PeekPortal'
+import { RichContentPhotoLightbox } from '~/components/ui/image/PhotoLightbox'
 import { ModalStackProvider } from '~/components/ui/modal'
 import { Toaster } from '~/components/ui/toast'
 import { Spring } from '~/constants/spring'
@@ -60,6 +61,7 @@ export function WebAppProviders({ children }: PropsWithChildren) {
       {isDev && <DebugProvider key="debugProvider" />}
       <Toaster />
       <PeekPortal />
+      <RichContentPhotoLightbox />
     </ProviderComposer>
   )
 }

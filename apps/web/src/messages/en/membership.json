@@ -32,7 +32,6 @@
   "checkout_note": "Secure checkout · cancel anytime",
   "checkout_continue": "Continue",
   "checkout_failed": "Could not start checkout, please try again",
-  "activating": "Confirming your subscription…",
   "activating_pending": "Payment received, access will activate shortly",
   "expire_at": "Renews {date}",
   "free_window_you_sponsor": "You're a sponsor, nothing changes for you",

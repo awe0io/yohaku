@@ -32,7 +32,6 @@
   "checkout_note": "안전한 결제 · 언제든 해지 가능",
   "checkout_continue": "계속",
   "checkout_failed": "결제를 시작하지 못했습니다. 다시 시도해 주세요",
-  "activating": "구독을 확인하는 중…",
   "activating_pending": "결제가 접수되었습니다. 곧 적용됩니다",
   "expire_at": "{date} 갱신",
   "free_window_you_sponsor": "후원자인 당신은 계속 읽을 수 있어요",

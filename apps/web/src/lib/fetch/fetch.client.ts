@@ -3,8 +3,6 @@ import 'client-only'
 import { nanoid } from 'nanoid'
 import { createFetch } from 'ofetch'
 
-import PKG from '~/../package.json'
-
 import { createApiClient, createFetchAdapter } from './shared'
 
 const isDev = process.env.NODE_ENV === 'development'
@@ -14,11 +12,6 @@ const uuid = nanoid()
 
 const globalConfigureHeader = {} as any
 const globalConfigureSearchParams = {} as any
-
-if (isServerSide) {
-  globalConfigureHeader['User-Agent'] =
-    `NextJS/v${PKG.dependencies.next} ${PKG.name}/${PKG.version}`
-}
 
 export const $fetch = createFetch({
   // ofetch's own `fetch` default parameter captures globalThis.fetch once,

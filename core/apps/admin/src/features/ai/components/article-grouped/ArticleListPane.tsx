@@ -1,12 +1,10 @@
+import type { NavigateOptions } from 'react-router'
 import { Inbox, Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import type { ArticleInfo } from '~/api/ai'
 import { useI18n } from '~/i18n'
 import { FocusScope } from '~/ui/focus-scope'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import type { HeaderAction } from '~/ui/layout/page-layout'
-import { HeaderActions } from '~/ui/layout/page-layout'
 import { useListKeyboard } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -21,12 +19,11 @@ interface ArticleListPaneProps<TItem> {
   onSearchChange: (value: string) => void
   groups: ArticleGroup<TItem>[]
   selectedArticleId: string | null
-  onSelectArticle: (article: ArticleInfo) => void
+  onSelectArticle: (article: ArticleInfo, options?: NavigateOptions) => void
   isLoading: boolean
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onLoadMore: () => void
-  actions?: HeaderAction[]
 }
 
 export function ArticleListPane<TItem>(props: ArticleListPaneProps<TItem>) {
@@ -44,7 +41,7 @@ export function ArticleListPane<TItem>(props: ArticleListPaneProps<TItem>) {
     resetOn: [props.search],
     onItemFocus: (id) => {
       const article = articles.find((a) => a.id === id)
-      if (article) props.onSelectArticle(article)
+      if (article) props.onSelectArticle(article, { replace: true })
     },
     actions: [
       {
@@ -88,17 +85,13 @@ export function ArticleListPane<TItem>(props: ArticleListPaneProps<TItem>) {
       className={cn('outline-hidden flex h-full min-h-0 flex-col')}
       id={scopeId}
     >
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
-        <MobileHeaderAffordance />
+      <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
         <BorderlessSearchInput
           ariaLabel={t(props.config.searchPlaceholderKey)}
           onChange={props.onSearchChange}
           placeholder={t(props.config.searchPlaceholderKey)}
           value={props.search}
         />
-        {props.actions?.length ? (
-          <HeaderActions actions={props.actions} />
-        ) : null}
       </div>
 
       <Scroll className="flex-1" ref={scrollRef}>

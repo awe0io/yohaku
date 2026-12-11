@@ -33,7 +33,14 @@ function getLocaleFromPathname(pathname: string): string {
   return defaultLocale
 }
 
-const shouldSkipIntl = (pathname: string) => {
+const STATIC_ASSET_EXT_RE =
+  /\.(?:ico|png|jpe?g|gif|svg|webp|avif|bmp|woff2?|ttf|otf|eot|css|js|mjs|cjs|map|json|xml|txt|webmanifest|pdf|mp4|webm|mp3|ogg|wav|wasm|zip|gz|br|ics)$/i
+
+const CONTENT_ROUTE_PREFIX_RE = new RegExp(
+  `^(?:/(?:${locales.join('|')}))?/(?:posts|notes|skills|categories|projects|thinking|timeline|says)(?:/|$)`,
+)
+
+export const shouldSkipIntl = (pathname: string) => {
   const isOgRoute =
     pathname === '/og' ||
     pathname.startsWith('/og/') ||
@@ -54,7 +61,8 @@ const shouldSkipIntl = (pathname: string) => {
     pathname.startsWith('/home-og') ||
     /^\/skills\/[^/]+\/.+$/.test(pathname) ||
     pathname === '/robots.txt' ||
-    pathname.includes('.')
+    (!CONTENT_ROUTE_PREFIX_RE.test(pathname) &&
+      STATIC_ASSET_EXT_RE.test(pathname))
   )
 }
 
@@ -94,7 +102,7 @@ export async function proxy(req: NextRequest) {
     ip = forwardedFor.split(',').at(0) ?? ''
   }
   const cfGeo = headers.get('cf-ipcountry')
-  if (cfGeo && !geo) {
+  if (cfGeo && !geo?.country) {
     geo = {
       country: cfGeo,
       city: headers.get('cf-ipcity') ?? '',

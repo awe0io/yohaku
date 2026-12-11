@@ -1,5 +1,13 @@
-import { NoteLexicalRenderer } from './NoteLexicalRenderer'
-import { NoteMarkdownRenderer } from './NoteMarkdownRenderer'
+'use client'
+
+import dynamic from 'next/dynamic'
+
+const NoteLexicalRenderer = dynamic(() =>
+  import('./NoteLexicalRenderer').then((mod) => mod.NoteLexicalRenderer),
+)
+const NoteMarkdownRenderer = dynamic(() =>
+  import('./NoteMarkdownRenderer').then((mod) => mod.NoteMarkdownRenderer),
+)
 
 export function NoteContent({ contentFormat }: { contentFormat?: string }) {
   if (contentFormat === 'lexical') {

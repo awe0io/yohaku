@@ -8,6 +8,7 @@ import type { JSX, PropsWithChildren } from 'react'
 import { ErrorBoundary } from '~/components/common/ErrorBoundary'
 import { MiSansLoader } from '~/components/common/MiSansLoader'
 import { ProviderComposer } from '~/components/common/ProviderComposer'
+import { RichContentPhotoLightbox } from '~/components/ui/image/PhotoLightbox'
 import { ModalStackProvider } from '~/components/ui/modal'
 import { PaperPanelFilters } from '~/components/ui/paper-panel'
 import { Toaster } from '~/components/ui/toast'
@@ -51,6 +52,7 @@ export const DevShell = ({ children }: PropsWithChildren) => (
         <EventProvider />
         <PageScrollInfoProvider />
         <Toaster />
+        <RichContentPhotoLightbox />
       </ProviderComposer>
     </ErrorBoundary>
   </NextIntlClientProvider>

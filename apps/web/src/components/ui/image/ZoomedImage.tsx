@@ -4,8 +4,6 @@ import './ZoomedImage.css'
 
 import { ImageExifOverlay } from '@yohaku/rich-content/src/lexical/portable/exif-overlay.tsx'
 import clsx from 'clsx'
-import { useIsomorphicLayoutEffect } from 'foxact/use-isomorphic-layout-effect'
-import type { Zoom } from 'lumeo'
 import Image from 'next/image'
 import type {
   AnimationEventHandler,
@@ -27,15 +25,14 @@ import { tv } from 'tailwind-variants'
 
 import { LazyLoad } from '~/components/common/Lazyload'
 import { useIsUnMounted } from '~/hooks/common/use-is-unmounted'
-import { isDev, isServerSide } from '~/lib/env'
+import { isDev } from '~/lib/env'
 import { clsxm } from '~/lib/helper'
 import { calculateDimensions } from '~/lib/image'
-import { getPhotoZoom } from '~/lib/photo-zoom'
 import { useMarkdownImageRecord } from '~/providers/article/MarkdownImageRecordProvider'
 
 import { Divider } from '../divider'
 import { ImagePlaceholder } from './ImagePlaceholder'
-import { useZoomGroupId } from './ZoomGroup'
+import { PhotoZoom } from './PhotoZoom'
 
 type TImageProps = {
   src: string
@@ -97,10 +94,6 @@ const ImageLazy: Component<
 
   ref,
 }) => {
-  const [zoomer_] = useState<Zoom>(() =>
-    isServerSide ? null! : getPhotoZoom(),
-  )
-
   const imageMeta = useMarkdownImageRecord(src)
   const accentColor = accent || imageMeta?.accent
 
@@ -131,30 +124,6 @@ const ImageLazy: Component<
   )
   const imageRef = useRef<HTMLImageElement>(null)
   useImperativeHandle(ref, () => imageRef.current!)
-  const zoomGroupId = useZoomGroupId()
-  useIsomorphicLayoutEffect(() => {
-    if (imageLoadStatus !== ImageLoadStatus.Loaded) {
-      return
-    }
-    if (!zoom || !zoomer_) {
-      return
-    }
-    const $image = imageRef.current
-    if (!$image) return
-    if (onClick) return
-
-    if (zoomGroupId) {
-      $image.dataset.zoomGroup = zoomGroupId
-    }
-    zoomer_.attach($image)
-    return () => {
-      zoomer_.detach($image)
-      if (zoomGroupId) {
-        delete $image.dataset.zoomGroup
-      }
-    }
-  }, [zoom, zoomer_, imageLoadStatus, onClick, zoomGroupId])
-
   const handleOnLoad = useCallback(() => {
     setImageLoadStatusSafe(ImageLoadStatus.Loaded)
   }, [setImageLoadStatusSafe])
@@ -222,6 +191,9 @@ const ImageLazy: Component<
             </div>
           )}
           <OptimizedImage
+            zoom={zoom && !onClick}
+            zoomAccent={accentColor}
+            zoomCaption={figcaption || undefined}
             alt={alt || title || ''}
             className={imageClassName}
             height={height}
@@ -355,6 +327,9 @@ const OptimizedImage = memo(
     src,
     alt,
     onClick,
+    zoom,
+    zoomAccent,
+    zoomCaption,
     ...rest
   }: Omit<
     DetailedHTMLProps<ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement>,
@@ -362,59 +337,52 @@ const OptimizedImage = memo(
   > & {
     ref?: React.RefObject<HTMLImageElement | null>
     src?: string
+    zoom?: boolean
+    zoomAccent?: string
+    zoomCaption?: string
   }) => {
     const { height, width } = useMarkdownImageRecord(src!) || rest
 
     const isGif = src!.endsWith('.gif')
     const useOptimize = !!(height && width) && !isGif
 
-    const placeholderImageRef = useRef<HTMLImageElement>(null)
-    const ImageEl = (
+    const image = useOptimize ? (
+      <Image
+        alt={alt || ''}
+        src={src!}
+        {...rest}
+        height={+height}
+        width={+width}
+        onClick={onClick}
+      />
+    ) : (
       <img
         alt={alt}
-        data-zoom-src={src}
-        ref={placeholderImageRef}
         src={src}
+        data-zoom-src={src}
         onClick={onClick}
         {...rest}
       />
     )
 
-    useImperativeHandle(ref, () => placeholderImageRef.current!)
-
-    const optimizedImageRef = useRef<HTMLImageElement>(null)
-
-    useIsomorphicLayoutEffect(() => {
-      const $renderImage = optimizedImageRef.current
-      if (!$renderImage) return
-      if (!placeholderImageRef.current) return
-      placeholderImageRef.current.src = $renderImage.src
-    }, [src])
-
     return (
       <>
-        {useOptimize ? (
-          <>
-            <Image
-              priority
-              alt={alt || ''}
-              fetchPriority="high"
-              src={src!}
-              {...rest}
-              height={+height}
-              ref={optimizedImageRef}
-              width={+width}
-            />
-            <div className="absolute inset-0 flex justify-center opacity-0">
-              {cloneElement(ImageEl, {
-                src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', // blank src
-              })}
-            </div>
-          </>
+        {zoom ? (
+          <PhotoZoom
+            src={src!}
+            alt={alt || ''}
+            caption={zoomCaption}
+            accent={zoomAccent}
+            width={Number(width) || undefined}
+            height={Number(height) || undefined}
+            imageRef={ref}
+          >
+            {image}
+          </PhotoZoom>
         ) : (
-          <>{ImageEl}</>
+          // oxlint-disable-next-line @eslint-react/no-clone-element
+          cloneElement(image, { ref })
         )}
-
         <ImageExifOverlay src={src} />
       </>
     )

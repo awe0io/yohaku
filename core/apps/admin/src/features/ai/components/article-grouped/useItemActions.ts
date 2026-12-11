@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
+import { useCallback, useMemo } from 'react'
 
 import { useI18n } from '~/i18n'
 import type { ListAction } from '~/ui/list-actions'
-import type { ContextMenuItem } from '~/ui/overlay/context-menu'
 
+import { confirmItemAction } from '../../utils/confirm-overwrite'
 import type { ArticleGroupedConfig } from './types'
 
 interface UseItemActionsOptions<TItem> {
@@ -15,7 +16,7 @@ interface UseItemActionsOptions<TItem> {
 
 interface UseItemActionsAPI<TItem> {
   keyboardActions: ReadonlyArray<ListAction<TItem>>
-  buildMenu: (item: TItem) => ContextMenuItem[]
+  rowActionsFor: (item: TItem) => ListAction<TItem>[]
 }
 
 export function useItemActions<TItem>(
@@ -50,31 +51,39 @@ export function useItemActions<TItem>(
     [t, openLabel, onEdit, onDelete],
   )
 
-  const buildMenu = (item: TItem): ContextMenuItem[] => {
-    const base: ContextMenuItem[] = [
+  const rowActionsFor = useCallback(
+    (item: TItem): ListAction<TItem>[] => [
       {
+        icon: Pencil,
         key: 'edit',
         label: openLabel,
-        onClick: () => onEdit(item),
+        run: () => onEdit(item),
       },
+      ...(config.extraItemActions?.(item) ?? []).map<ListAction<TItem>>(
+        (action) => ({
+          danger: action.destructive,
+          icon: action.icon,
+          key: action.id,
+          label: t(action.labelKey),
+          run: async () => {
+            const confirmed = await confirmItemAction(t, action, {
+              kind: t(config.kindKey),
+              lang: config.getLang(item),
+            })
+            if (confirmed) onExtraAction(item, action.run)
+          },
+        }),
+      ),
       {
+        danger: true,
+        icon: Trash2,
         key: 'delete',
         label: t('ai.action.delete'),
-        danger: true,
-        onClick: () => onDelete(item),
+        run: () => onDelete(item),
       },
-    ]
-    const extras = (config.extraItemActions?.(item) ?? []).map<ContextMenuItem>(
-      (action) => ({
-        key: action.id,
-        label: t(action.labelKey),
-        danger: action.destructive,
-        icon: action.icon,
-        onClick: () => onExtraAction(item, action.run),
-      }),
-    )
-    return [...base, ...extras]
-  }
+    ],
+    [config, onDelete, onEdit, onExtraAction, openLabel, t],
+  )
 
-  return { keyboardActions, buildMenu }
+  return { keyboardActions, rowActionsFor }
 }

@@ -33,9 +33,8 @@ export default function SocialCallbackPage() {
     } catch {
       // ignore
     }
-    window.location.replace(
-      path.startsWith('/') ? `${window.location.origin}${path}` : path,
-    )
+    const safePath = path.startsWith('/') && !path.startsWith('//') ? path : '/'
+    window.location.replace(`${window.location.origin}${safePath}`)
   }, [])
 
   return <p>{t('auth_callback_closing')}</p>

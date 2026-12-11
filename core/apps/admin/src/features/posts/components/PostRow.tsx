@@ -5,6 +5,7 @@ import {
   ContentEntryListItem,
   ContentListStatusBadge,
 } from '~/features/_shared/components/content-list-item'
+import { ContentRowActions } from '~/features/_shared/components/content-row-actions'
 import { useAiQuickActions } from '~/features/ai/hooks/use-ai-quick-actions'
 import { useI18n } from '~/i18n'
 import type { PostModel } from '~/models/post'
@@ -54,15 +55,19 @@ export function PostRow(props: {
 
   return (
     <ContentEntryListItem
+      actions={
+        <ContentRowActions
+          actions={props.actions}
+          menuItems={menuItems}
+          target={post}
+        />
+      }
       checkboxLabel={t('posts.list.checkboxAria', { title })}
       cursor={props.cursor}
       dataId={post.id}
-      editTitle={t('posts.action.editPost')}
-      editTo={editPath}
-      externalHref={externalHref}
       leading={
         post.pinAt ? (
-          <Pin aria-hidden="true" className="size-3.5 text-orange-500" />
+          <Pin aria-hidden="true" className="size-3.5 text-warning" />
         ) : null
       }
       menuItems={menuItems}
@@ -86,7 +91,6 @@ export function PostRow(props: {
       }
       onSelect={(mode) => props.onSelect(post.id, mode)}
       onSelectedChange={props.onSelectedChange}
-      openTitle={t('posts.action.openPost')}
       selected={props.selected}
       status={
         <ContentListStatusBadge active={isPublished}>

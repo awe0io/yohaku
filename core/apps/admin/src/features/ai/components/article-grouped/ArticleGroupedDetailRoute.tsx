@@ -12,11 +12,17 @@ import { ContentLayout, ContentLayoutSlot } from '~/ui/layout/content-layout'
 
 import { useAiDefaultLangs } from '../../hooks/use-ai-default-langs'
 import { getErrorMessage } from '../../utils/ai'
+import {
+  confirmOverwrite,
+  existingLangsOverwritten,
+} from '../../utils/confirm-overwrite'
 import { useArticleGroupedRouteContext } from './article-grouped-route-context'
 import { ArticleDetailEmptyState } from './ArticleDetailEmptyState'
 import { ArticleDetailPane } from './ArticleDetailPane'
 import { ArticleEditPanel } from './ArticleEditPanel'
 import { presentGeneratePrompt } from './GeneratePromptModal'
+import { PendingTaskCards } from './PendingTaskCards'
+import { useArticleGeneration } from './useArticleGeneration'
 import { useItemActions } from './useItemActions'
 
 const EDIT_SPLIT_MIN_WIDTH = 800
@@ -30,6 +36,11 @@ export function ArticleGroupedDetailRoute<TItem>() {
   const defaultLangs = useAiDefaultLangs(config.generate.defaultLangsOptionKey)
 
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
+  const generation = useArticleGeneration({
+    invalidate: ctx.invalidate,
+    refId: id,
+    runTask: config.generate.runTask,
+  })
 
   const detailQuery = useQuery({
     enabled: Boolean(id),
@@ -87,23 +98,10 @@ export function ArticleGroupedDetailRoute<TItem>() {
     mutationFn: ({ id: itemId, next }: { id: string; next: TItem }) =>
       config.updateItem(itemId, next),
     onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('ai.toast.deleteFailed'))),
+      toast.error(getErrorMessage(error, t('ai.toast.saveFailed'))),
     onSuccess: async () => {
       toast.success(t('ai.toast.saved'))
       setEditingItemId(null)
-      await ctx.invalidate()
-    },
-  })
-
-  const generateMutation = useMutation({
-    mutationFn: (input: { refId: string; langs?: string[]; force?: boolean }) =>
-      config.generate.runTask(input),
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('ai.toast.taskCreateFailed'))),
-    onSuccess: async (result) => {
-      toast.success(
-        result.created ? t('ai.toast.taskCreated') : t('ai.toast.taskExists'),
-      )
       await ctx.invalidate()
     },
   })
@@ -139,14 +137,27 @@ export function ArticleGroupedDetailRoute<TItem>() {
       title: t(config.generate.labelKey),
     })
     if (!result) return
-    await generateMutation.mutateAsync({
+    const overwritten = existingLangsOverwritten({
+      existingLangs: [...new Set(detailItems.map(config.getLang))],
+      force: result.force,
+      requestedLangs: result.langs,
+    })
+    if (overwritten.length > 0) {
+      const confirmed = await confirmOverwrite(t, {
+        confirmText: t(config.generate.labelKey),
+        kind: t(config.kindKey),
+        lang: overwritten.join(', '),
+      })
+      if (!confirmed) return
+    }
+    await generation.generate({
       force: result.force,
       langs: result.langs,
       refId: id,
     })
   }
 
-  const { keyboardActions, buildMenu } = useItemActions<TItem>({
+  const { keyboardActions, rowActionsFor } = useItemActions<TItem>({
     config,
     onEdit: (item) => setEditingItemId(config.getId(item)),
     onDelete: (item) => void confirmAndDelete(item),
@@ -185,13 +196,18 @@ export function ArticleGroupedDetailRoute<TItem>() {
     >
       <ArticleDetailPane<TItem>
         article={detailArticle}
-        buildMenu={buildMenu}
         config={config}
         isLoading={detailQuery.isLoading}
         items={detailItems}
         keyboardActions={keyboardActions}
         onBack={ctx.onBack}
-        onDelete={(item) => void confirmAndDelete(item)}
+        rowActionsFor={rowActionsFor}
+        pendingSlot={
+          <PendingTaskCards
+            onDismiss={generation.dismiss}
+            tasks={generation.pending}
+          />
+        }
         onEdit={(item) => setEditingItemId(config.getId(item))}
         onGenerate={() => void handleGenerate()}
         onItemFocus={(item) => {

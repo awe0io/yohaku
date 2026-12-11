@@ -91,7 +91,9 @@ export const shouldApplyLocalizedUpdate = (
   nextLang: string | null,
 ) => {
   if (!currentLang || !nextLang) return true
-  return currentLang === nextLang
+  const normCurrent = toAppLocale(currentLang) ?? currentLang
+  const normNext = toAppLocale(nextLang) ?? nextLang
+  return normCurrent === normNext
 }
 
 export const createUpdateHandler =
@@ -119,7 +121,11 @@ export const createUpdateHandler =
     const nextLang = readPayloadLang(nextData as LocalizedPayload)
     const translated = isViewTranslated(current)
 
-    if (translated && nextLang && nextLang !== translated.targetLang) {
+    if (
+      translated &&
+      nextLang &&
+      !shouldApplyLocalizedUpdate(translated.targetLang, nextLang)
+    ) {
       void runTranslatedRefetch(
         current.data,
         translated.targetLang,

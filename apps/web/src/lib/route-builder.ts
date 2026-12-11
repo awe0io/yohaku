@@ -99,6 +99,16 @@ type RouteParams<T extends Routes> = T extends Routes.Home
                           ? OnlyId
                           : {}
 
+const toSearchParams = (params: Record<string, unknown>) => {
+  const sp = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) {
+      sp.set(key, String(value))
+    }
+  }
+  return sp.toString()
+}
+
 export function routeBuilder<T extends Routes>(
   route: T,
   params: RouteParams<typeof route>,
@@ -117,17 +127,17 @@ export function routeBuilder<T extends Routes>(
     }
     case Routes.Post: {
       const p = params as PostParams
-      href += `${p.category}/${p.slug}`
+      href += `${encodeURIComponent(p.category)}/${encodeURIComponent(p.slug)}`
       break
     }
     case Routes.Posts: {
-      const p = params as PostsParams
-      href += `?${new URLSearchParams(p as any).toString()}`
+      const qs = toSearchParams(params as Record<string, unknown>)
+      if (qs) href += `?${qs}`
       break
     }
     case Routes.Timelime: {
-      const p = params as TimelineParams
-      href += `?${new URLSearchParams(p as any).toString()}`
+      const qs = toSearchParams(params as Record<string, unknown>)
+      if (qs) href += `?${qs}`
       break
     }
     case Routes.NoteTopic:
@@ -144,7 +154,7 @@ export function routeBuilder<T extends Routes>(
     }
     case Routes.Tag: {
       const p = params as Tag
-      href += `/${p.name}`
+      href += `/${encodeURIComponent(p.name)}`
       break
     }
     case Routes.Project: {

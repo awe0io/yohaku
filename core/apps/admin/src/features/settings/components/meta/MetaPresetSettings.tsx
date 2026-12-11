@@ -11,6 +11,7 @@ import {
   updateMetaPresetOrder,
 } from '~/api/meta-presets'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { cn } from '~/utils/cn'
 
@@ -98,7 +99,7 @@ export function MetaPresetSettings() {
       }
     >
       {presetsQuery.isLoading ? (
-        <div className="py-3 text-sm text-neutral-500">
+        <div className="py-3 text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : presets.length === 0 ? (
@@ -107,7 +108,7 @@ export function MetaPresetSettings() {
           label={t('settings.meta.empty')}
         />
       ) : (
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+        <div className="divide-y divide-border">
           {presets.map((preset, index) => (
             <div
               className={cn(
@@ -125,16 +126,14 @@ export function MetaPresetSettings() {
               }}
             >
               <MetaPresetRow
-                onDelete={(id) => {
-                  if (
-                    window.confirm(
-                      t('settings.meta.confirm.delete', {
-                        label: preset.label,
-                      }),
-                    )
-                  ) {
-                    deleteMutation.mutate(id)
-                  }
+                onDelete={async (id) => {
+                  const ok = await confirmDialog({
+                    destructive: true,
+                    title: t('settings.meta.confirm.delete', {
+                      label: preset.label,
+                    }),
+                  })
+                  if (ok) deleteMutation.mutate(id)
                 }}
                 onEdit={(id) => {
                   void presentMetaPreset(id)

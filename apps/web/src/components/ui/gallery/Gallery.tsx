@@ -35,11 +35,10 @@ interface GalleryProps {
   images: GalleryImageType[]
 }
 
-const getImageCaption = (image: GalleryImageType) => {
-  const { footnote, name } = image
-  return (
-    footnote || (['!', '¡'].includes(name?.[0]) ? name?.slice(1) : '') || ''
-  )
+const getImageCaption = ({ footnote, name }: GalleryImageType) => {
+  if (footnote) return footnote
+  if (name?.startsWith('!') || name?.startsWith('¡')) return name.slice(1)
+  return ''
 }
 
 export const Gallery: FC<GalleryProps> = (props) => {

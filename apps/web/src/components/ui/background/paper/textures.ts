@@ -79,22 +79,29 @@ export const makeSuki = (surface: Surface, term: number) => {
   const n = Math.round((W * H) / 6500)
   const keepBelow = sukiDensity(term)
   for (let k = 0; k < n; k++) {
-    x.globalAlpha = r() < keepBelow ? 1 : 0
-    const [cr, cg, cb] = hexToRgb(
-      spec.colors[Math.floor(r() * spec.colors.length)],
-    )!.map((v) => Math.round(v * 255))
+    const visible = r() < keepBelow
+    const colorIdx = Math.floor(r() * spec.colors.length)
     const px = r() * W
     const py = r() * H
     if (spec.kind === 'fiber') {
       const len = 5 + r() * 13
       const a = r() * Math.PI * 2
-      x.strokeStyle = `rgba(${cr},${cg},${cb},${0.45 + r() * 0.3})`
-      x.lineWidth = 0.5 + r() * 0.4
+      const alpha = 0.45 + r() * 0.3
+      const lw = 0.5 + r() * 0.4
+      const jx = (r() - 0.5) * 3
+      const jy = (r() - 0.5) * 3
+      if (!visible) continue
+      const [cr, cg, cb] = hexToRgb(spec.colors[colorIdx])!.map((v) =>
+        Math.round(v * 255),
+      )
+      x.globalAlpha = 1
+      x.strokeStyle = `rgba(${cr},${cg},${cb},${alpha})`
+      x.lineWidth = lw
       x.beginPath()
       x.moveTo(px, py)
       x.quadraticCurveTo(
-        px + Math.cos(a) * len * 0.5 + (r() - 0.5) * 3,
-        py + Math.sin(a) * len * 0.5 + (r() - 0.5) * 3,
+        px + Math.cos(a) * len * 0.5 + jx,
+        py + Math.sin(a) * len * 0.5 + jy,
         px + Math.cos(a) * len,
         py + Math.sin(a) * len,
       )
@@ -104,15 +111,30 @@ export const makeSuki = (surface: Surface, term: number) => {
     const rr = 1.1 + r() ** 1.6 * 3.2
     const rot = r() * Math.PI
     const stretch = 0.55 + r() * 0.45
-    x.fillStyle = `rgba(${cr},${cg},${cb},${0.4 + r() * 0.4})`
+    const alpha = 0.4 + r() * 0.4
+    if (!visible) {
+      for (let v = 0; v < 9; v++) r()
+      if (r() < 0.3) {
+        r()
+        r()
+      }
+      continue
+    }
+    const [cr, cg, cb] = hexToRgb(spec.colors[colorIdx])!.map((v) =>
+      Math.round(v * 255),
+    )
+    x.globalAlpha = 1
+    x.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`
     x.beginPath()
+    const cosRot = Math.cos(rot)
+    const sinRot = Math.sin(rot)
     for (let v = 0; v < 9; v++) {
       const a = (v / 9) * Math.PI * 2
       const d = rr * (0.55 + r() * 0.6)
       const lx = Math.cos(a) * d
       const ly = Math.sin(a) * d * stretch
-      const qx = px + lx * Math.cos(rot) - ly * Math.sin(rot)
-      const qy = py + lx * Math.sin(rot) + ly * Math.cos(rot)
+      const qx = px + lx * cosRot - ly * sinRot
+      const qy = py + lx * sinRot + ly * cosRot
       if (v === 0) x.moveTo(qx, qy)
       else x.lineTo(qx, qy)
     }
@@ -151,11 +173,20 @@ export const makeFlakes = (surface: Surface, term: number) => {
     const px = r() * W
     const py = r() * H
     if (r() > 0.3 + 0.7 * field(px, py)) continue
-    x.globalAlpha = r() < keepBelow ? 1 : 0
+    const visible = r() < keepBelow
     const orient = Math.floor(r() * 255)
     const spin = Math.floor(r() * 255)
     const base = 0.5 + r() ** 2 * 2.2
     const a0 = r() * Math.PI * 2
+    if (!visible) {
+      for (let v = 0; v < 4; v++) {
+        r()
+        r()
+      }
+      placed++
+      continue
+    }
+    x.globalAlpha = 1
     x.fillStyle = `rgb(${orient},${spin},0)`
     x.beginPath()
     for (let v = 0; v < 4; v++) {
@@ -197,7 +228,7 @@ export const yieldToMain = () =>
   new Promise<void>((resolve) => {
     if ('requestIdleCallback' in window)
       window.requestIdleCallback(() => resolve(), { timeout: 120 })
-    else window.setTimeout(resolve, 16)
+    else setTimeout(resolve, 16)
   })
 
 export const makeSeasonalAsync = async (

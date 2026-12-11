@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "article",
+      "name": "Article reading",
+      "description": "The article page and lists: paper motion, live reading ticker, the end of an article.",
+      "paths": [
+        "apps/web/**",
+        "packages/rich-content/**"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "description": "The site footer.",
+      "paths": [
+        "apps/web/**"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "easter-eggs",
+      "name": "Easter eggs",
+      "description": "Idle and seasonal easter eggs drawn on the paper canvas.",
+      "paths": [
+        "apps/web/**"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "push",
+      "name": "Push notifications",
+      "description": "Push banners in the web and mobile apps.",
+      "paths": [
+        "apps/mobile/**"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "friends",
+      "name": "Friends",
+      "description": "The friends page.",
+      "paths": [
+        "apps/web/**"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "media",
+      "name": "Media viewer",
+      "description": "Photos and the lightbox.",
+      "paths": [
+        "packages/photo-viewer/**"
+      ],
+      "aliases": []
+    }
+  ]
+}

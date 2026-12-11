@@ -1,5 +1,13 @@
-import { PostLexicalRenderer } from './PostLexicalRenderer'
-import { PostMarkdownRenderer } from './PostMarkdownRenderer'
+'use client'
+
+import dynamic from 'next/dynamic'
+
+const PostLexicalRenderer = dynamic(() =>
+  import('./PostLexicalRenderer').then((mod) => mod.PostLexicalRenderer),
+)
+const PostMarkdownRenderer = dynamic(() =>
+  import('./PostMarkdownRenderer').then((mod) => mod.PostMarkdownRenderer),
+)
 
 export function PostContent({ contentFormat }: { contentFormat?: string }) {
   if (contentFormat === 'lexical') {

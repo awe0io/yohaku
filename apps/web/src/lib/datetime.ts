@@ -1,10 +1,7 @@
-export const dayOfYear = () => {
-  const now = new Date()
-  const start = new Date(now.getFullYear(), 0, 0)
-  const diff = now.getTime() - start.getTime()
-  const oneDay = 1000 * 60 * 60 * 24
-  const day = Math.floor(diff / oneDay)
-  return day
+export const dayOfYear = (now: Date = new Date()) => {
+  const startUtc = Date.UTC(now.getFullYear(), 0, 0)
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.floor((todayUtc - startUtc) / 86_400_000)
 }
 
 export function daysOfYear(year?: number) {

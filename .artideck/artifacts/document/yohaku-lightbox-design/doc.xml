@@ -1,0 +1,307 @@
+<doc>
+  <h1 id="VJ-sR-bm">Yohaku 图片灯箱 · 纸页</h1>
+  <p id="_N630R68">把 <code>feat/ramka-lightbox</code> 分支上已经换成 <code>@ramka/react</code> 的图片灯箱，按三轮画板定下的「纸页」设计重做外观和交互。读者在文章里点开一张图，看清它、读它的说明，翻同一篇里的其他图，然后回到原来读的地方。</p>
+  <h2 id="IFPoID_B">为什么</h2>
+  <p id="XVoMEI16">现在的灯箱沿用通用查看器的样子：圆形灰按钮、方形缩略图、说明压在底部，和 Yohaku 文章的纸感、衬线说明、80px 分隔线不是一回事。Artideck 的文档灯箱也是基于 ramka 的，但它的外观是中性的文档界面，不能直接拿来用。Yohaku 的灯箱要像把一张冲印的照片放在纸上：图是主角，说明跟着图走，周围的东西都退后。</p>
+  <h2 id="IPnbKbyH">目标、非目标、反目标</h2>
+  <ul id="IjECsfRw">
+    <li><b>目标</b>：Web 端所有能点开放大的文章图片（Markdown 图片、<code>Gallery</code> 相册、富文本宿主通过 <code>openPhotoGallery</code> 打开的图）都用同一套纸页外观。桌面和手机两种布局，浅色和深色主题都要有。</li>
+    <li><b>目标</b>：在 <code>feat/ramka-lightbox</code> 现有的 <code>PhotoLightbox</code> / <code>PhotoZoom</code> / <code>ZoomGroup</code> 结构上改，保留画廊数据层（订阅、排序、焦点恢复），只把 ramka 的调用迁移到 0.1.x。</li>
+    <li><b>非目标</b>：Yohaku 的 iOS 应用；编辑器里的图片；视频。</li>
+    <li><b>非目标</b>：图片下载、分享、原图链接这类新功能，这次不加。</li>
+    <li><b>反目标</b>：黑色沉浸背景和玻璃胶囊控件（第 1 轮的「暗房」）；把整页染成照片颜色的彩纸（第 2 轮的 12%）；从正文放大飞出的 morph 动画（第 3 轮没选）。</li>
+  </ul>
+  <h2 id="rHtbJ9t4">视觉方向</h2>
+  <table id="DID5eKkV">
+    <tr>
+      <th>
+        <p>维度</p>
+      </th>
+      <th>
+        <p>决定</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>谁、做什么</p>
+      </td>
+      <td>
+        <p>读者在读一篇随笔或游记，想看清某张图、读说明，顺便翻一下同篇的其他图，看完回到原来的位置。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>气质</p>
+      </td>
+      <td>
+        <p>安静；像冲印的照片；跟着文章走，不像一个独立的应用。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>世界</p>
+      </td>
+      <td>
+        <p>纸、冲印照片、印样（contact sheet）、写在照片背面的拍摄参数。中性色用 Yohaku 自己的纸色和 neutral 色阶，不引入新颜色。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>重点</p>
+      </td>
+      <td>
+        <p>图片本身和它下面的说明。其余控件都是淡色的小元素。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>标志细节</p>
+      </td>
+      <td>
+        <p>说明上方那条 80px 细线加衬线说明文字，和正文里 <code>figcaption</code> 的样子一样；缩略图保持原比例，像一张印样。</p>
+      </td>
+    </tr>
+  </table>
+  <h2 id="oUVSbNjN">画板上定下的选择</h2>
+  <p id="kwke2WkG">画板：<ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" />。下面每一条都写清楚了，不打开画板也能照着做。</p>
+  <table id="tYqHcw3c">
+    <tr>
+      <th>
+        <p>轮次</p>
+      </th>
+      <th>
+        <p>问题</p>
+      </th>
+      <th>
+        <p>选择</p>
+      </th>
+      <th>
+        <p>画板</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>1</p>
+      </td>
+      <td>
+        <p>整体方向</p>
+      </td>
+      <td>
+        <p>纸页：图像是一张放在纸上的照片，说明跟着图走</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r1-paper" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2</p>
+      </td>
+      <td>
+        <p>桌面怎么翻相册</p>
+      </td>
+      <td>
+        <p>底部缩略图条，加上两侧箭头（推荐的是只留箭头，没被选）</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r2-nav-thumbs" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2</p>
+      </td>
+      <td>
+        <p>EXIF 放在哪</p>
+      </td>
+      <td>
+        <p>说明下面一行等宽小字</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r2-exif-line" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2</p>
+      </td>
+      <td>
+        <p>放大看细节时周围留什么</p>
+      </td>
+      <td>
+        <p>只留 ×，其他都收起</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r2-zoom-hide" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2</p>
+      </td>
+      <td>
+        <p>纸要不要带照片颜色</p>
+      </td>
+      <td>
+        <p>带 6%</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r2-tint-6" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>2</p>
+      </td>
+      <td>
+        <p>手机上怎么知道第几张</p>
+      </td>
+      <td>
+        <p>顶部计数 + 底部小点</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r2-phone-dots" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>3</p>
+      </td>
+      <td>
+        <p>打开和关闭怎么过渡</p>
+      </td>
+      <td>
+        <p>纸页淡入，图片轻轻放大一点（推荐的是从正文放大，没被选）</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r3-open-fade" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>3</p>
+      </td>
+      <td>
+        <p>缩略图长什么样</p>
+      </td>
+      <td>
+        <p>保持原比例，像一张印样</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r3-thumb-sheet" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>3</p>
+      </td>
+      <td>
+        <p>鼠标不动时收不收起控件</p>
+      </td>
+      <td>
+        <p>一直在</p>
+      </td>
+      <td>
+        <p><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" board="r3-idle-keep" /></p>
+      </td>
+    </tr>
+  </table>
+  <h2 id="6MzvJXXD">规格</h2>
+  <p id="nUAkCHhb">数值都取自画板上的页面（<code>.artideck/artifacts/artboard/yohaku-lightbox/pages/lightbox/</code> 下的 <code>paper.css</code>、<code>paper-r2.css</code>、<code>open.js</code>）。颜色一律用 Yohaku 已有的变量：<code>--color-paper</code>、<code>--color-neutral-1</code> 到 <code>-10</code>、发丝线 <code>rgba(24,24,27,.08)</code>（深色 <code>rgba(255,255,255,.1)</code>）、whisper 阴影 <code>0 4px 24px rgba(0,0,0,.05)</code>（深色 <code>.3</code>）、<code>--ease-spring</code>。</p>
+  <h3 id="sSkjSPRm">桌面（宽度 ≥ 640px）</h3>
+  <ul id="Qzye-iS6">
+    <li><b>底色</b>：<code>color-mix(in oklab, &lt;当前图片 accent&gt; 6%, var(--color-paper))</code>，换页时 <code>background-color</code> 用 520ms ease 过渡。图片没有 accent 时就是纯纸色。背景不透明，不是半透明遮罩。</li>
+    <li><b>顶栏</b>：高 64px，左右内边距 28px / 20px。左边是计数，用两位补零的格式 <code>04 / 06</code>，衬线 13px，字距 0.08em，<code>neutral-7</code>，数字等宽。右边依次是放大（18px 图标）和关闭 ×（20px），按钮 36px 圆形，平时 <code>neutral-6</code>，悬停时底色 <code>neutral-2</code>、图标 <code>neutral-9</code>。</li>
+    <li><b>照片</b>：每页内边距 72px 128px，底部留给缩略图条的空间是 116px（40 + 76）。图片按 contain 适配，圆角 6px，外加一圈发丝线和 whisper 阴影。图片最大高度要扣掉说明区：没有 EXIF 时扣 64px，有 EXIF 时扣 88px。</li>
+    <li><b>说明</b>：在图片正下方，跟着每一页一起滑动，不固定在屏幕底部。上边距 18px，先是一条 80×1px 的 <code>neutral-4</code> 细线，间距 10px，下面是衬线 15px/1.6、<code>neutral-8</code>、字距 0.02em 的文字，居中。图片没有说明时，细线也不显示。</li>
+    <li><b>EXIF 行</b>：在说明下方 6px，等宽字体 12px/1.5，<code>neutral-6</code>，内容为 <code>设备 · 焦距 · f/光圈 · 快门 · ISO</code>，数据来自 <code>useImageExifData(src)</code>，拼法和现有的 <code>formatImageExifRows</code> 一致，只用当前页的图。读不到 EXIF 时这一行不出现，也不占位。</li>
+    <li><b>两侧箭头</b>：左右各一块宽 120px 的透明热区，上下各让出 64px，图标是 22px 的 chevron，<code>neutral-6</code>。第一张没有左箭头，最后一张没有右箭头，直接隐藏，不是置灰。</li>
+    <li><b>缩略图条（印样）</b>：贴底 20px 居中，间距 8px，高 40px，宽 = 40px × 图片宽高比（竖图就是窄条），圆角 2px，底对齐。未选中的透明度 0.45，选中的为 1，外加一圈双环 <code>0 0 0 2px paper, 0 0 0 3px neutral-8</code>，过渡 200ms。图多到放不下时横向滚动，并让当前那张保持在可见范围内（现有的 scrollIntoView 逻辑保留）。缩略图条和箭头一直显示，鼠标不动时也不自动收起。</li>
+    <li><b>翻页</b>：滑动动画用 <code>transform 520ms var(--ease-spring)</code>。键盘 ← → 、箭头热区、点缩略图三种方式都走这个动画（ramka 的按钮和键盘默认是瞬间切换，需要像 Artideck 那样在每页内部加一段位移；见下文「实现路径」）。</li>
+    <li><b>放大</b>：进入放大状态后（双击、捏合、Ctrl/⌘ + 滚轮、放大按钮），只留下 × 。计数、放大按钮、箭头、说明、EXIF、缩略图都淡出（opacity 0），顶栏背景改成从纸色到透明的渐变，免得 × 压在图片上看不清。缩回原大小后这些控件再淡入。</li>
+  </ul>
+  <p id="impl-desk-diff"><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-desktop" /> 说明和 EXIF 的高度固定预留 88px，没有 EXIF 的图会比规格小 24px。</p>
+  <h3 id="HI2rIbPn">手机（宽度 &lt; 640px）</h3>
+  <ul id="I9JSa7BR">
+    <li>颜色和桌面一样，跟随站点主题；画板上的手机都是深色主题，看到的就是深色纸。</li>
+    <li>顶栏放在安全区下方，高 48px：左边计数（格式同桌面），右边一个 ×（22px）。没有放大按钮，用捏合或双击放大。</li>
+    <li>每页内边距 120px 16px；图片圆角 4px；说明 14px，左右各留 12px，居中。</li>
+    <li>没有箭头，也没有缩略图条。底部（安全区上方 18px）是一排 4px 的小点，间距 6px，普通点 <code>neutral-4</code>，当前点 <code>neutral-7</code>。</li>
+    <li>保留现有的左右滑动翻页和下拉关闭；下拉时顶栏和底部小点淡出，和现在 <code>[data-pulling]</code> 的处理一样。</li>
+  </ul>
+  <h3 id="ye7tWCNx">打开和关闭</h3>
+  <ul id="h6SEAAw3">
+    <li>关掉 View Transitions 的 morph（<code>viewTransition={false}</code>），改成淡入淡出。</li>
+    <li>打开：整层不透明度 0→1，220ms ease-out；同时当前图片从 <code>scale(.96)</code> 回到原大小，480ms <code>--ease-spring</code>。</li>
+    <li>关闭：整层不透明度 1→0，180ms ease-in；图片同时缩回到 <code>.96</code>。焦点回到打开它的那张图（现有的 <code>restoreFocus</code> 保留）。</li>
+    <li>关闭方式：Esc、点 ×、点图片和说明以外的空白纸面、手机下拉。点图片本身不关闭。</li>
+    <li>开启「减少动态效果」（<code>prefers-reduced-motion</code>）时，淡入淡出、翻页、缩放的动画都变成瞬间完成（保留现有的规则）。</li>
+  </ul>
+  <p id="impl-open-diff"><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-motion" /> 实现改成从正文图片放大打开、关闭时缩回原处（第 3 轮的 morph），不是原地淡入。</p>
+  <h3 id="tz3wuZIj">只有一张图</h3>
+  <p id="3lEdszyy">不显示计数、箭头、缩略图条和手机上的小点；顶栏只有放大按钮和 ×（手机上只有 ×）。说明和 EXIF 行照常显示。</p>
+  <h2 id="Tnm2seOO">数据</h2>
+  <ul id="krsM5wMj">
+    <li><code>Photo</code>（<code>apps/web/src/lib/photo-zoom.ts</code>）增加可选的 <code>accent</code> 字段。<code>ZoomedImage</code> 已经能拿到 <code>accent || imageMeta?.accent</code>，传给 <code>PhotoZoom</code> 就行；Lexical 图片节点也有 <code>node.accent</code>（见 <code>extract-lexical-images.ts</code>）。</li>
+    <li><code>openPhotoGallery</code> 目前只传 <code>images: string[]</code>，除了当前那张，其他图都没有 alt。这份数据来自 <code>yohaku-oss</code> 子模块（公开仓库）里 <code>@yohaku/rich-content</code> 的 <code>OpenImagePayload</code>，在 <code>create-renderer.tsx</code> 里组装。我的决定：在这个载荷上加一个可选字段 <code>items?: {src, caption, accent, width, height}[]</code>，<code>images: string[]</code> 原样保留，所以 iOS 应用那边的桥接不用改，多出来的字段直接忽略。这项改动在 <code>yohaku-oss</code> 里提交，主仓库更新子模块指针；推送到公开仓库前先确认。宽高拿不到时，缩略图按 1:1 显示，底色退回纯纸色。</li>
+    <li>灯箱里的说明和文章里看到的 figcaption 必须是同一段文字。富文本图片沿用 <code>@haklex/rich-renderer-image</code> 的 <code>getCaptionText</code> 规则：有 <code>caption</code> 就用 <code>caption</code>；没有的话，只有 <code>alt</code> 以 <code>!</code> / <code>¡</code> 开头时才用 alt（去掉这个前缀），否则不显示说明。Markdown 图片按文章里的规则用 <code>title || alt</code>。<code>alt</code> 本身仍然作为图片的无障碍文本。</li>
+  </ul>
+  <h2 id="7aiuwuqq">实现路径</h2>
+  <steps id="VH_T73De">
+    <step id="s_gfdad54i" title="基于最新 main 重建分支">
+      <p><code>feat/ramka-lightbox</code> 只有一个提交 <code>48d8e5427</code>，是三周前基于 main 做的，用的是 <code>@ramka/react</code> 0.0.2。先把它 rebase 到当前 main，再升级到 0.1.1（我的决定）：0.1.x 按 <code>itemId</code> 标识每一张图、去掉了 <code>count</code>，点缩略图也不再走 view transition，这样三种翻页方式才能共用同一段 520ms 的滑动，Artideck 的 <code>slide-nav.ts</code> 也能直接参考。画廊的数据层（<code>createPhotoGallery</code> 的订阅、排序、焦点恢复）保留，只把 <code>Trigger</code> / <code>Item</code> / <code>handle</code> 的调用改成 0.1.x 的写法，同时更新 <code>photo-zoom.test.ts</code>。</p>
+    </step>
+    <step id="s_xm1i827p" title="结构">
+      <p>改 <code>PhotoLightbox.tsx</code>：顶栏放计数、放大、关闭；箭头改成两侧热区；说明和 EXIF 行从底部 footer 移到每个 <code>Lightbox.Slide</code> 里、放在图片下面；缩略图条留在底部，每个缩略图带上自己的宽高比；手机布局用 CSS 断点切换，不再单独写一套组件。</p>
+    </step>
+    <step id="s_72a6zhgz" title="外观">
+      <p>重写 <code>apps/web/src/styles/image-zoom.css</code>，换成上面的规格。底色 6% 用 CSS 变量 <code>--photo-accent</code>，在切换到当前页时设置。</p>
+    </step>
+    <step id="s_988us0oa" title="动效">
+      <p>Root 上设置 <code>viewTransition={false}</code>，在 ramka 打开或关闭的状态属性上做淡入淡出和 .96 的缩放。翻页的弹簧位移参考 Artideck 的 <code>slide-nav.ts</code>（ryugi-cloud 仓库 <code>packages/artifacts/src/document/viewer/features/lightbox/</code>）。</p>
+    </step>
+    <step id="s_b0moyylh" title="数据">
+      <p>加上 <code>accent</code>，改 <code>openPhotoGallery</code> 的入参，EXIF 只给当前页调用 <code>useImageExifData</code>。</p>
+    </step>
+    <step id="s_1ed8jr9v" title="验证">
+      <p>在 <code>/dev-demos/photo-viewer</code> 里覆盖这些情况：单张图、6 张图、12 张以上需要滚动的相册、有竖图、没有说明、没有 EXIF、深色主题、宽度 390px 的手机；再用一篇真实的文章走一遍打开 → 翻页 → 放大 → 关闭，最后和画板对照。</p>
+    </step>
+  </steps>
+  <h2 id="qIu_9jDW">留给实现者</h2>
+  <ul id="IDp39uG7">
+    <li>组件怎么拆、文件怎么组织，以及 ramka 各个部件怎么组合，只要视觉和交互符合规格就行。</li>
+    <li>缩略图的图片来源（用 <code>currentSrc</code> 还是另外请求一张小图）。</li>
+    <li>说明很长时怎么处理：我的建议是最多 3 行，再多就在说明区内滚动，和现在一样。</li>
+    <li>EXIF 读取失败或比较慢时怎么占位：我的建议是不占位，读到了再淡入，避免图片跳动。</li>
+  </ul>
+  <h2 id="impl-notes">实现结论</h2>
+  <p id="impl-refs"><ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-desktop" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-exif" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-tint" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-zoom" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-phone" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-motion" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-single" /> <ref artboard="yohaku-lightbox" to="bsAFx7lLnHypx51nvV4wB" group="v-rich" /></p>
+  <p id="impl-diff-lead">和规格不同的地方：</p>
+  <ul id="impl-diffs">
+    <li>图片区域固定为「说明 + EXIF」预留高度（桌面 88px、手机 96px），不按有没有 EXIF 分成两档。原因是 EXIF 要等图片字节读完才知道，按实际情况算的话，读到 EXIF 后图片会缩一下。如果没有 EXIF 的图明显显得小，这个取舍就错了。</li>
+    <li>没有记录宽高的图片，等页面上那张图加载完再用它的 naturalWidth/Height 补上；在加载完之前打开的话，图片会占满整个区域，说明落在区域底部。如果正文里经常有还没加载就被点开的大图，就需要换成打开时再量。</li>
+    <li>Mermaid 和 Excalidraw 也改走这个灯箱（<code>diagramPreview: &apos;openImage&apos;</code>），原因是旧的 lumeo 样式已经删掉了。Excalidraw 的展开按钮因此会在灯箱里显示一张 PNG，不再打开新标签页里的 SVG，但按钮提示文字（在 yohaku-oss 里）还没改。需要拿 SVG 原图的人就没有入口了。</li>
+    <li>打开和关闭改成从正文图片放大、关闭时缩回原处，而不是第 3 轮选的原地淡入：验证时你驳回了淡入。实现是自己做 FLIP（Web Animations + <code>--ease-spring</code>），没用 ramka 的 View Transitions，因为富文本图片没有 Trigger，接不上它的 morph。正文那张不在屏幕上，或者在放大状态下关闭时，退回淡出。如果在长文里经常出现缩回去落在屏幕外的情况，就需要再调。</li>
+    <li>深色模式的照片阴影还是 0.05，规格写的是 0.3，留到下一轮。如果深色模式下照片和纸面分不开，就要提前改。</li>
+  </ul>
+  <p id="impl-open-lead">规格留给实现者的问题，这样定了：</p>
+  <ul id="impl-open">
+    <li>缩略图直接用页面上那张图的 <code>currentSrc</code>，不另外请求小图。</li>
+    <li>EXIF 不占位，读到了才出现；它占的高度已经算在固定预留里，图片不会跳。</li>
+  </ul>
+  <p id="impl-pit-lead">踩过的坑：</p>
+  <ul id="impl-pits">
+    <li>ramka 在 Slides 上内联写了 <code>position: relative</code>，盖掉了绝对定位，Item 的高度变成 0，图片完全看不见。改成用 flex 纵向排列，再让 Item 撑满父元素。</li>
+    <li>ramka 在 Zoom 上内联写了 100% 的宽高，窄屏时说明被推到区域底部，离图片很远。Zoom 的尺寸改由纸页自己按图片比例算出来，用 <code>!important</code> 覆盖内联值。</li>
+    <li>关闭时 ramka 只等 Content 上已经在跑的动画，CSS 过渡晚一帧才开始，所以灯箱会直接消失。关闭淡出改用 Web Animations 实现；淡出期间又打开的话，先把这段淡出取消掉。</li>
+    <li>Turbopack 不会热更新从 <code>tailwindcss.css</code> 里 @import 进来的 CSS，要重启 dev 服务器，并删掉 <code>.next/cache</code> 和 <code>.next/dev</code>。</li>
+    <li>ramka 关闭时只等 Content 自己身上的动画，不管子元素，所以缩回的 morph 进行时，Content 上要同时挂一段等长的空动画，否则它会被提前卸载。</li>
+    <li>dev-demos 的布局里没有挂载 <code>RichContentPhotoLightbox</code>。以前用的全局 lumeo 不需要挂载，换成 ramka 以后，Lexical 演示页里点图片就打不开了。已经在 DevShell 里补上。</li>
+  </ul>
+  <h2 id="gwQLPEoh">用到的制品</h2>
+  <ul id="L2WWpLl8">
+    <li>画板 <code>artboard/yohaku-lightbox</code>（本仓库 <code>.artideck/artifacts/artboard/yohaku-lightbox/</code>，<a href="https://artideck.dev/a/bsAFx7lLnHypx51nvV4wB">在线链接</a>）：三轮共 11 个问题，结论见上表。示例照片来自 picsum，EXIF 数值是示意，不是真实数据。</li>
+    <li>Artideck 文档灯箱（ryugi-cloud 提交 <code>2282e872e</code>）：同样基于 ramka，翻页弹簧和点空白关闭的写法可以参考。</li>
+  </ul>
+</doc>
+

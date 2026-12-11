@@ -15,11 +15,21 @@ export function urlBuilder(path = '') {
 }
 
 export function isPostModel(model: any): model is PostModel {
-  return model.title != null && model.slug != null && model.order == null
+  return (
+    model.title != null &&
+    model.slug != null &&
+    model.order == null &&
+    model.nid == null
+  )
 }
 
 export function isPageModel(model: any): model is PageModel {
-  return model.title != null && model.slug != null && model.order != null
+  return (
+    model.title != null &&
+    model.slug != null &&
+    model.order != null &&
+    model.nid == null
+  )
 }
 
 export function isNoteModel(model: any): model is NoteModel {

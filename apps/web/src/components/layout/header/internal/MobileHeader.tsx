@@ -23,7 +23,6 @@ import { useAggregationSelector } from '~/providers/root/aggregation-data-provid
 
 import { CapsuleNarratingTicketRow } from './CapsuleNarratingTicketRow'
 import { CapsuleTtsPanel } from './CapsuleTtsPanel'
-import { MenuIcon, MobileMenuContext } from './HeaderDrawerButton'
 import {
   type CapsuleOverlay,
   type CapsuleScrollState,
@@ -39,6 +38,7 @@ import {
   useMobileLiveDesk,
 } from './MobileCapsuleLiveDesk'
 import { MobileDrawerContent } from './MobileDrawerContent'
+import { MenuIcon, MobileMenuContext } from './MobileMenuShared'
 import {
   CAPSULE_DURATION_MS,
   CAPSULE_EASE,

@@ -15,6 +15,21 @@ import type { ITocItem, TocItemStatus } from './TocItem'
 import { TocItem } from './TocItem'
 import { useVisibleHeadings } from './useVisibleHeadings'
 
+export const groupTocItems = (
+  toc: readonly ITocItem[],
+  rootDepth: number,
+): { parent: ITocItem; children: ITocItem[] }[] => {
+  const result: { parent: ITocItem; children: ITocItem[] }[] = []
+  for (const item of toc) {
+    if (item.depth <= rootDepth || result.length === 0) {
+      result.push({ parent: item, children: [] })
+    } else {
+      result.at(-1)!.children.push(item)
+    }
+  }
+  return result
+}
+
 export const TocTree: Component<{
   $headings: HTMLHeadingElement[]
   containerRef?: React.MutableRefObject<HTMLUListElement | null>
@@ -78,21 +93,10 @@ export const TocTree: Component<{
   )
 
   // Build grouped structure: top-level headings with their children
-  const groups = useMemo(() => {
-    if (!grouping) return null
-    const result: { parent: ITocItem; children: ITocItem[] }[] = []
-    for (const item of toc) {
-      if (item.depth === rootDepth) {
-        result.push({ parent: item, children: [] })
-      } else if (result.length > 0) {
-        const lastGroup = result.at(-1)
-        if (lastGroup) {
-          lastGroup.children.push(item)
-        }
-      }
-    }
-    return result
-  }, [toc, rootDepth, grouping])
+  const groups = useMemo(
+    () => (grouping ? groupTocItems(toc, rootDepth) : null),
+    [toc, rootDepth, grouping],
+  )
 
   // Delayed collapse: track which groups should be expanded
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(

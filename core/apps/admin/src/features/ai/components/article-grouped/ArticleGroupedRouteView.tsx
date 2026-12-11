@@ -1,12 +1,15 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useLocation, useNavigate, useParams } from 'react-router'
 
 import type { ArticleInfo } from '~/api/ai'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
+
+import { AiAssetHeader } from '../AiAssetHeader'
 import type { HeaderAction } from '~/ui/layout/page-layout'
 import { AppPage } from '~/ui/layout/page-layout'
 
@@ -89,8 +92,8 @@ export function ArticleGroupedRouteView<TItem>(
     })
   }
 
-  const openArticle = (article: ArticleInfo) => {
-    navigate(`${basePath}/${article.id}`)
+  const openArticle = (article: ArticleInfo, options?: NavigateOptions) => {
+    navigate(`${basePath}/${article.id}`, options)
   }
 
   const closeDetail = () => {
@@ -129,6 +132,7 @@ export function ArticleGroupedRouteView<TItem>(
         }
       >
         <MasterDetailShell
+          header={<AiAssetHeader actions={headerActions} />}
           emptyDetail={
             <ArticleDetailEmptyState
               description={t(config.detailEmptyDescriptionKey)}
@@ -137,7 +141,6 @@ export function ArticleGroupedRouteView<TItem>(
           }
           list={
             <ArticleListPane<TItem>
-              actions={headerActions}
               config={config}
               groups={groups}
               hasNextPage={Boolean(listQuery.hasNextPage)}

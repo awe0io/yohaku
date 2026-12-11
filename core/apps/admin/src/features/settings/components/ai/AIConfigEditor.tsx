@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { getModelsByCapability } from '~/api/ai'
 import { useI18n } from '~/i18n'
 import type { TranslationKey } from '~/i18n/types'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { DropdownMenu } from '~/ui/overlay/dropdown-menu'
 import { Button } from '~/ui/primitives/button'
 import { SelectField } from '~/ui/primitives/select'
@@ -225,16 +226,16 @@ export function AIConfigEditor(props: {
               label={t('settings.ai.empty.providers')}
             />
           ) : (
-            <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+            <div className="divide-y divide-border">
               {providers.map((provider) => (
                 <ProviderRow
                   key={provider.id}
-                  onDelete={() => {
-                    if (
-                      window.confirm(t('settings.ai.confirm.deleteProvider'))
-                    ) {
-                      deleteProvider(provider.id)
-                    }
+                  onDelete={async () => {
+                    const ok = await confirmDialog({
+                      destructive: true,
+                      title: t('settings.ai.confirm.deleteProvider'),
+                    })
+                    if (ok) deleteProvider(provider.id)
                   }}
                   onEdit={() => setEditingId(provider.id)}
                   onToggle={(enabled) =>
@@ -692,7 +693,7 @@ function ProviderRow(props: {
         <div className="truncate text-sm font-medium">
           {formatAIProviderLabel(provider)}
         </div>
-        <div className="mt-1 truncate text-xs text-neutral-500">
+        <div className="mt-1 truncate text-xs text-fg-subtle">
           {capabilities.join(' · ') || t('settings.ai.provider.row.empty')}
         </div>
       </div>
