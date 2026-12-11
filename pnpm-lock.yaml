@@ -280,23 +280,23 @@ importers:
         specifier: workspace:*
         version: link:../../yohaku-oss/packages/dom-webview
       '@haklex/rich-compose':
-        specifier: 0.72.0
-        version: 0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)
+        specifier: 0.73.1
+        version: 0.73.1(716de91be447cfd0db874bbdcdc201c9)
       '@haklex/rich-editor':
-        specifier: 0.72.0
-        version: 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
+        specifier: 0.73.1
+        version: 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
       '@haklex/rich-ext-chat':
-        specifier: 0.72.0
-        version: 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
+        specifier: 0.73.1
+        version: 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-embed':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.72.0
-        version: 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
+        specifier: 0.73.1
+        version: 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
       '@icons-pack/react-simple-icons':
         specifier: 13.16.0
         version: 13.16.0(react@19.3.1)
@@ -494,23 +494,23 @@ importers:
         specifier: 2.1.9
         version: 2.1.9(275a683f8a4cdca448940810a4f343e6)
       '@haklex/rich-compose':
-        specifier: 0.72.0
-        version: 0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)
+        specifier: 0.73.1
+        version: 0.73.1(716de91be447cfd0db874bbdcdc201c9)
       '@haklex/rich-editor':
-        specifier: 0.72.0
-        version: 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
+        specifier: 0.73.1
+        version: 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
       '@haklex/rich-ext-chat':
-        specifier: 0.72.0
-        version: 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
+        specifier: 0.73.1
+        version: 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.72.0
-        version: 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
+        specifier: 0.73.1
+        version: 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
       '@haklex/rich-ext-steps':
-        specifier: 0.72.0
-        version: 0.72.0(963d72974875152d33b7ccc5778c237b)
+        specifier: 0.73.1
+        version: 0.73.1(7f35280430392a1df5a259c2d0601e20)
       '@lexical/code-core':
         specifier: 0.54.0
         version: 0.54.0
@@ -913,26 +913,26 @@ importers:
         specifier: 1.9.2
         version: 1.9.2(tailwindcss@4.3.3)
       '@haklex/rich-compose':
-        specifier: 0.72.0
-        version: 0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)
+        specifier: 0.73.1
+        version: 0.73.1(716de91be447cfd0db874bbdcdc201c9)
       '@haklex/rich-editor':
-        specifier: 0.72.0
-        version: 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
+        specifier: 0.73.1
+        version: 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
       '@haklex/rich-ext-chat':
-        specifier: 0.72.0
-        version: 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
+        specifier: 0.73.1
+        version: 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-embed':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.72.0
-        version: 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
+        specifier: 0.73.1
+        version: 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
       '@haklex/rich-ext-steps':
-        specifier: 0.72.0
-        version: 0.72.0(963d72974875152d33b7ccc5778c237b)
+        specifier: 0.73.1
+        version: 0.73.1(7f35280430392a1df5a259c2d0601e20)
       '@iconify-json/material-symbols':
         specifier: 1.2.102
         version: 1.2.102
@@ -991,23 +991,23 @@ importers:
         specifier: workspace:*
         version: link:../../packages/dom-webview
       '@haklex/rich-compose':
-        specifier: 0.72.0
-        version: 0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)
+        specifier: 0.73.1
+        version: 0.73.1(716de91be447cfd0db874bbdcdc201c9)
       '@haklex/rich-editor':
-        specifier: 0.72.0
-        version: 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
+        specifier: 0.73.1
+        version: 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
       '@haklex/rich-ext-chat':
-        specifier: 0.72.0
-        version: 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
+        specifier: 0.73.1
+        version: 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-embed':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.72.0
-        version: 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
+        specifier: 0.73.1
+        version: 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
       '@icons-pack/react-simple-icons':
         specifier: 13.16.0
         version: 13.16.0(react@19.3.1)
@@ -1275,26 +1275,26 @@ importers:
         specifier: 1.9.2
         version: 1.9.2(tailwindcss@4.3.3)
       '@haklex/rich-compose':
-        specifier: 0.72.0
-        version: 0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)
+        specifier: 0.73.1
+        version: 0.73.1(716de91be447cfd0db874bbdcdc201c9)
       '@haklex/rich-editor':
-        specifier: 0.72.0
-        version: 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
+        specifier: 0.73.1
+        version: 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
       '@haklex/rich-ext-chat':
-        specifier: 0.72.0
-        version: 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
+        specifier: 0.73.1
+        version: 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-embed':
-        specifier: 0.72.0
-        version: 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+        specifier: 0.73.1
+        version: 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.72.0
-        version: 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
+        specifier: 0.73.1
+        version: 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
       '@haklex/rich-ext-steps':
-        specifier: 0.72.0
-        version: 0.72.0(963d72974875152d33b7ccc5778c237b)
+        specifier: 0.73.1
+        version: 0.73.1(7f35280430392a1df5a259c2d0601e20)
       '@iconify-json/material-symbols':
         specifier: 1.2.102
         version: 1.2.102
@@ -2823,14 +2823,14 @@ packages:
   '@formatjs/intl-localematcher@0.10.4':
     resolution: {integrity: sha512-G8uaHxciSKWiKRuBsB/kXd1401ZFXn9OB6N6wXH831b5ffJAnTUOH0dNOvPbMojAntwzvIohGoB8Av+D/yiB+A==}
 
-  '@haklex/cm-editor@0.72.0':
-    resolution: {integrity: sha512-hbx5OBLK7SOV4i7EItnLJlakuTKAIGhcg10Gd8UKLAM0r3ULIV+1U12Id4rxPogFJ85mxSkYfzfpjYPHYh5ZVg==}
+  '@haklex/cm-editor@0.73.1':
+    resolution: {integrity: sha512-CRHx+Umb8yJbZX+vPAxUlIfmIzwDQHqgjoofDomzoxKG4KMGtsKc7EdD+oUY/YvBspwOYTZk8NVKzwNZp7pb+Q==}
 
-  '@haklex/rich-compose@0.72.0':
-    resolution: {integrity: sha512-x41ioREnkJw/UXvRzk/Dvg6JKEnwp4g+lvdkokZzYDNxRJtZ0vJgBo4UACqXHuSQT9lBJKFIBEeAG2dh5SQ2mQ==}
+  '@haklex/rich-compose@0.73.1':
+    resolution: {integrity: sha512-D81FVMIfzAcZgA4y/kiio5Awoya58nAUaXsd6Cn0mN1g3NlOfYrkN4ALyvgoHFgrJcrcQbzZDnP4KiUhoYjcEQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-ext-dynamic': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-ext-dynamic': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
@@ -2840,8 +2840,8 @@ packages:
       '@haklex/rich-ext-dynamic':
         optional: true
 
-  '@haklex/rich-dynamic-protocol@0.72.0':
-    resolution: {integrity: sha512-ug3161wQzX6E9UuzeU5DmF33bl3zxNU3f5E7lcw/FiIehBrGXjzHyhBu8rqbmLKedZC0htf5Vwe7znwCvvPnxQ==}
+  '@haklex/rich-dynamic-protocol@0.73.1':
+    resolution: {integrity: sha512-/KOiK6BO3Jajgq64Eywbkom2DE0u3ws2RNJz3HJ1rYgdbiYIhl0Hm4Ax8lciDEJrZNB0QswjiyGVsuUSlj1moA==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -2851,8 +2851,8 @@ packages:
       react-dom:
         optional: true
 
-  '@haklex/rich-editor-ui@0.72.0':
-    resolution: {integrity: sha512-6jPdAFSVgn7VbJaofYVPxOPTlAmJRAAXqM2TINTMXH2bXPKWkw+Xan5F4nHKGsxjV8gBsSO0UW9t+yQwevZlsg==}
+  '@haklex/rich-editor-ui@0.73.1':
+    resolution: {integrity: sha512-st8xqVO/Xmfo1MwKcOb8nLcNmUxgJ3/SXqHDxvaZzOLUA70BA3QMasAzJkxrXQJPrNjwC/UABqNm42g7R8UwSg==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
       '@lexical/react': 0.54.0
@@ -2866,8 +2866,8 @@ packages:
       lexical:
         optional: true
 
-  '@haklex/rich-editor@0.72.0':
-    resolution: {integrity: sha512-F8+foumtzNDF+5rRUdN3lL39O0Y5VRC8JKBKhUJ2yuQcObSa0R0NHoSYAq6xSKi6hocDW99rdbHtrFTrAvOBQQ==}
+  '@haklex/rich-editor@0.73.1':
+    resolution: {integrity: sha512-TqVVY5etkDoO0p6MOm0CoVbqGTTT4zrk5bY04s4l8MPBIL0zpZWEXM0uO0X8+W3RomiFM+1WT17C+726J8of+w==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
       '@lexical/extension': 0.54.0
@@ -2886,81 +2886,81 @@ packages:
       katex:
         optional: true
 
-  '@haklex/rich-ext-chart@0.72.0':
-    resolution: {integrity: sha512-DUoBwer9fk9goaYy1U1KJGnfuDw6ApcM5YnCV4OmR+wjJR0j2w0tvzMAWWPQq8vqamlXy48LfFmJ8+MOwZJyRg==}
+  '@haklex/rich-ext-chart@0.73.1':
+    resolution: {integrity: sha512-WcFbqaKC+GAiNCwrVWHMv6Gpiq7zlN1q7fJdTLqsAUOsXPJ1CL3nqRLAUnAq/W4GIaR38KXUVODNDMtSPKT47g==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-ext-chat@0.72.0':
-    resolution: {integrity: sha512-bZVbwo6Mc3jRLZIleVExW3TZVV0IKxDwOgl85NPrbm36k21hMwg4dM0Y0eI+9k4asD/9yMKyYtScojU7dhq6Hw==}
+  '@haklex/rich-ext-chat@0.73.1':
+    resolution: {integrity: sha512-HvxTXZxrNq7feNocCpsjCzXiOb7NEixtgQt5TcY5eeKO1Xm+ReUrvRUPr4V2x9xnPjM8IC6eYDEma6gj56M2kA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
 
-  '@haklex/rich-ext-code-snippet@0.72.0':
-    resolution: {integrity: sha512-7z8p6DtiI54ySbHumZ4L+jf+fPUUYt7W/LRtnvYIiYQGpQsXWtP2XMTvOdmcmRIOMIczZh2bxrGbaAb7UqhXFA==}
+  '@haklex/rich-ext-code-snippet@0.73.1':
+    resolution: {integrity: sha512-TAdQLtR2DtB8hGFBEdlU+fuH/D9cVHGArh8kQMwz+6Ooje+6nfOy0uKKIrxmLOI3q6y87ZTSZk9azqqsOIAjAQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
 
-  '@haklex/rich-ext-dynamic@0.72.0':
-    resolution: {integrity: sha512-WnlEjRTAGglQgpcJ2UbhibWb9fuNN8xCzRNXIwCMMqklZdmyzwahN7y+0j1goKGZBsucrTupc6WJ97e1SLp3bA==}
+  '@haklex/rich-ext-dynamic@0.73.1':
+    resolution: {integrity: sha512-+eXNmjIdubXCbE8eadTELUPZpZQvF3i3Tc5u9cwNW9lJlXox9aSrviZ8YpaLW7vQwu4dhkWuQFBSem8vIDhOkg==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
-      '@lexical/react': 0.54.0
-      lexical: 0.54.0
-      lucide-react: ^1.0.0
-      react: 19.3.1
-      react-dom: 19.3.1
-
-  '@haklex/rich-ext-embed@0.72.0':
-    resolution: {integrity: sha512-+5sM45BMcaZttBlhf1Sw9DyEDTqS8rBOMgKzCSompD9xmH2WxmCpgbtWP9/7i4Y24uMjYE2idxKke667s7QK6w==}
-    peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-ext-gallery@0.72.0':
-    resolution: {integrity: sha512-QDmaNMc11Zp2hcS8rNkvNxVKsr9URHcHM39NMlExFH5flHc7UdYSa0teKJNZ21CrQNfRvEZ9Ls0q2DJCXs+WZw==}
+  '@haklex/rich-ext-embed@0.73.1':
+    resolution: {integrity: sha512-qTeobJa9jDiqWXtzMGiFPYpPHal01mPEaS4HM4ulOGXODSovJt9NmqwRiyzcDbysqDCz58L4cqhSVivuZhFIaQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
+      '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-ext-nested-doc@0.72.0':
-    resolution: {integrity: sha512-ZJpKvb29VvIxtAOS5W06vp1APC1nDmjCL4uSmS16tJy6ryPTnZ0fYP2GixpaLyn+PuKKOKzPFFPiAfrRcWP8MQ==}
+  '@haklex/rich-ext-gallery@0.73.1':
+    resolution: {integrity: sha512-zSV32YtY0Ar6CEse26uW7dXD3Sl8xSjFPXXZun45duUf2FN3z+g3dZevM/F8A0BYmyRm2Bu8EhBT79rV3XUi1A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
+      lexical: 0.54.0
+      lucide-react: ^1.0.0
+      react: 19.3.1
+      react-dom: 19.3.1
+
+  '@haklex/rich-ext-nested-doc@0.73.1':
+    resolution: {integrity: sha512-c2cH8IQPflCkIW3X+0LuEIaxDt+PgcfFrZ0xKogWO1KZxjtRO898yc4Ntc0KAlcKJHEnrbaGZwG+ifuSoCiDkg==}
+    peerDependencies:
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/markdown': 0.54.0
       '@lexical/react': 0.54.0
       lexical: 0.54.0
@@ -2968,33 +2968,33 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-ext-poll@0.72.0':
-    resolution: {integrity: sha512-vgjiOixKcAs3AEWc2fL8WZ3MK8LmZ1POjttq0l/bXQ6Q7FGr0hN520syJTIxCY+TcGvRMRfbRNa0ofRP/6zk3A==}
+  '@haklex/rich-ext-poll@0.73.1':
+    resolution: {integrity: sha512-/ASHwJr9WdQIIvRNXWQvfs7eiDvIPI2O7zLyd2rZY/lj4oGCKgI14vYpit8z9iwYOPHkQrSTj+ivq1vzMRtX9A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
 
-  '@haklex/rich-ext-steps@0.72.0':
-    resolution: {integrity: sha512-MsGw1i2eENOT6k1A3i5Bdi+UtjwHTCdYk+QcyZuqZ1VEhX3hLh0w/FuXWlSydhykV0ntupQ5G99Jocl+9N7w2Q==}
+  '@haklex/rich-ext-steps@0.73.1':
+    resolution: {integrity: sha512-H+XJvquxhHQ9UXjDcIRHSqcgTvO6WH+bIOSQaTJpfYUjht9WcUrOEL7HZ/HxPRK2B5V6w/uwGk09N16qZu+30A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
 
-  '@haklex/rich-ext-whiteboard@0.72.0':
-    resolution: {integrity: sha512-VBq1ZUA/yP4ZsIgYRHdfJsmWzL8z4h4n8atxZYmeR+Nu3RluPQc+HiftJUe1np4HBK41sQ0+Phw7NjB5ZvqP+w==}
+  '@haklex/rich-ext-whiteboard@0.73.1':
+    resolution: {integrity: sha512-EsjKwE1+/Qdfh3WKonEEzoqBcTHHaztvVZj309tVHv9W6bqow1sGpw107L3VpIPh3w3QMPJsYi+lfnpF505Mbw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/link': 0.54.0
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
@@ -3010,20 +3010,20 @@ packages:
     peerDependencies:
       lexical: 0.54.0
 
-  '@haklex/rich-headless@0.72.0':
-    resolution: {integrity: sha512-g1QqO3tq+8+mxkCwlv7vFEXMiFVpLWk/DG/Qvn7dxrkfpkLFDGN7y7RgkrpCyEyMM2oQ3wSrxRfGdQxcc9rtcg==}
+  '@haklex/rich-headless@0.73.1':
+    resolution: {integrity: sha512-7LKkMzdlLM41TMQF1VJvGMFcg01K9KRSodA60bIUyqO3Xy06QyOEyOesFv4n9BI7nWMKxMDcrFhsdVM9Y2Eekw==}
     peerDependencies:
       lexical: 0.54.0
 
   '@haklex/rich-litexml@0.58.0':
     resolution: {integrity: sha512-pweb0mVaU9wtNsa1Oi9Vd8tODejA9f9bz6vzw2chMV7CMRtiI3OoRbRh11mXkTzj92AOj/mqBaQuxw6mJIHuHg==}
 
-  '@haklex/rich-plugin-slash-menu@0.72.0':
-    resolution: {integrity: sha512-e8wSSuoX0laiXo0VM+gI1v+UZElsPn3c8bBjHrNs0S1hPMYC6XDGWYfm5bYTI9AqqOOLBRsBmHZq4DjU6EexTg==}
+  '@haklex/rich-plugin-slash-menu@0.73.1':
+    resolution: {integrity: sha512-JRxQ7XU5zgsBWbTeFs0+FZC1We7lOnu+80QZtapo/L+d6JmbJnivHHuD6q+cHNOnHupE+GXJ6FiBAF5jK4N1nQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
       '@lexical/rich-text': 0.54.0
@@ -3034,55 +3034,55 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-alert@0.72.0':
-    resolution: {integrity: sha512-IL/Tc0HvbXJXbXBDXSQqG/5FcqqSlGF1sEAX800TeKnFsdB7/O9DOwNHZbUDXOkPhpnOz/TUZYer/0gwdRMa9A==}
+  '@haklex/rich-renderer-alert@0.73.1':
+    resolution: {integrity: sha512-Roe4Q/8/fqclGIhUUHGyOrOs1ITTm1/5ZX7R9KnGViprM9jKOrCEwDK9GqjHic3JjA5daKQtmD/R4jHqE4yy2A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-banner@0.72.0':
-    resolution: {integrity: sha512-c7wYFVTOujtKTTgw5zDbEMerM5QwAOU1kbdKuo836fRRAUBSTE73T5v+QjuFGaSNj+8dT7raHTxYN+819jol/g==}
+  '@haklex/rich-renderer-banner@0.73.1':
+    resolution: {integrity: sha512-UNyepeymrsvm0F9UzwRetvkxv3AG+y3RPmbXvo8hQJDDxiGNYA2MBGwZcNjoT+is2UyJwcKqLQCtOxesBAOipA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-codeblock@0.72.0':
-    resolution: {integrity: sha512-tW9Oyx4ukw8CkPhWNGJVrbl7ybQFmqKOSmmevAodPW4NZXmirVRANs9iSUoBBmIqFMVuuqDpjkBSjtW+ZLhIag==}
+  '@haklex/rich-renderer-codeblock@0.73.1':
+    resolution: {integrity: sha512-tn+0W5jJEHl2vNSmXH2jskz30njInjAHrQAt5LLOVVWQRST+wvhAxqADMRBRn+dSCLmNeN1I+B4MXkRXE61tlQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-file@0.72.0':
-    resolution: {integrity: sha512-NRT8Rc6KhCO302PZaP9TRv6mALB0CBdsELEAeUGCtDVuKZLpOX2Aa7kdd+rRs/DQGaXAQ3pS7mAano2QQApJIA==}
+  '@haklex/rich-renderer-file@0.73.1':
+    resolution: {integrity: sha512-DlY65Jrzyu42B7bVP4tIASEcr0bE8g0v/DpQx2x/dvvm8S2aob7zjdMaE2f0aVTcACqYARsZ79PTukbKrhr9hQ==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-image@0.72.0':
-    resolution: {integrity: sha512-kHAN8euL5CoZFQhr6QHkzX3VtWBlSrSa2vnorKrrjWI/NdNHuusdy2Ornzvdq+I4EbtVvjgPtJBUZhdbmsf76g==}
+  '@haklex/rich-renderer-image@0.73.1':
+    resolution: {integrity: sha512-sLlS8Si3ajHITPKYsgK0My7rwBvNIc4ThC22ttnUPvbcI4AOOD5PMa9d+7XV5+GhisqUGKY+qLSWqMVL8fD4iQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       jotai: '>=2'
       lexical: 0.54.0
@@ -3090,12 +3090,12 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-katex@0.72.0':
-    resolution: {integrity: sha512-rcXJv2jl62Zue6UrC3ZgtLQC+S+gKmMmnkVkruw4EbxqVN/WZqf+WU0WCdc6Q2Y/XptzW0mkSRmJ14YDiXIvvA==}
+  '@haklex/rich-renderer-katex@0.73.1':
+    resolution: {integrity: sha512-inbNCZlfwgyWWHQ//g/izq11kyvYFPC2DaD/9gOMwD9iBDSPrkPG9SA1M+KW5NC4tQgUb6t0eU8BRgyGa0n7kQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       katex: '>=0.16.0'
       lexical: 0.54.0
@@ -3106,12 +3106,12 @@ packages:
       katex:
         optional: true
 
-  '@haklex/rich-renderer-linkcard@0.72.0':
-    resolution: {integrity: sha512-89EKa3zkUGmjiEB/hJjrYOC3VKiz4+jUbNOSwMYDVHsg+3IA2om5FaFqXEugd68E2wG+i9+OjzvHcp3HtyIvnQ==}
+  '@haklex/rich-renderer-linkcard@0.73.1':
+    resolution: {integrity: sha512-Grmh7qP59NGun/PiH0hNJXu8TGu5pOz76zu+00T/5aIhc1CVeoF6k27JJELpHIw9Nez3xCWpTteu3TdORdmb8Q==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/link': 0.54.0
       '@lexical/react': 0.54.0
       lexical: 0.54.0
@@ -3119,51 +3119,51 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-mention@0.72.0':
-    resolution: {integrity: sha512-VzZbcDbNn2+3js0spOnmwiPsjntlbcsXDjuR1hz7y07newIs+Yhd4qlV6CWQKHqHRDaMsltUV5dTwefTuzCqjA==}
+  '@haklex/rich-renderer-mention@0.73.1':
+    resolution: {integrity: sha512-jJokqTSzY4P7tacEA+87OV7/OEEpdQfm5VopYDGWRPBCzKRCKc0IL/6t5ivLtlkK+3S+JvBeztjNRinIKuKCEA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-mermaid@0.72.0':
-    resolution: {integrity: sha512-cQcPg8RqN4NFlnL3lUGCOkamVa/HGUeEO0TX+0Kv9ivwVJiauVZyaXgcW5SJvvRpSJmCpN9k6jL8R+NoZyRXPA==}
+  '@haklex/rich-renderer-mermaid@0.73.1':
+    resolution: {integrity: sha512-3yT5+5iqlarxaIH8QKGq4u7RHwaVny7AgMiLNCo3C31eB+nnmgD/dvRsMM7CiaZQfa4OiSWSdJWmXfmkimj5ZQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-ruby@0.72.0':
-    resolution: {integrity: sha512-X3fk53trn5gukdFXYmSTFWFgIyHA1cRaultiyV7Z0viZEgDHVLstj+ILUB9kCMV+E8ZuD9awxuoRN5g9xaE8Jw==}
+  '@haklex/rich-renderer-ruby@0.73.1':
+    resolution: {integrity: sha512-Oiqk7xOIRC0HslV4PaOBtR9ywuyvypBTHwfqJYzYLy/uqxzVhUL9lUXknI3Kvw44MzlW6oMEGh9jIwmE9KzXeA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-renderer-video@0.72.0':
-    resolution: {integrity: sha512-ETudOjuha5bGg7/gbW0WbfUIkU7YMsMvNDF5UJqVcDHBmKftnZL5+IsdWCMThZM3zjPX+zPzGaWdpVGyvcYGHQ==}
+  '@haklex/rich-renderer-video@0.73.1':
+    resolution: {integrity: sha512-xUhHEB4bRjcD7VvLEh17sj7+0zlSp+zArYymnp2T5/k3zZ6gs0ar4sHP8Zl9PDUoaL6GaI0PUfAJrgh2dk0cEQ==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
-      '@haklex/rich-editor': ^0.72.0
-      '@haklex/rich-editor-ui': ^0.72.0
-      '@haklex/rich-style-token': ^0.72.0
+      '@haklex/rich-editor': ^0.73.1
+      '@haklex/rich-editor-ui': ^0.73.1
+      '@haklex/rich-style-token': ^0.73.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: ^1.0.0
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@haklex/rich-style-token@0.72.0':
-    resolution: {integrity: sha512-5OHgc7B2JlRBdfVxIDI97p4VRDv0yY/uoUgAFq+O9egKazJ2WPeDUMo3cBkdzKB6D6FNBp70rghEp8tzDlWRHQ==}
+  '@haklex/rich-style-token@0.73.1':
+    resolution: {integrity: sha512-qQdwdh+fx7NakWZr4Q4ZWyXou5G49l9809UM7kHnm8gjGTK5yL/zskncM/ObqlXbG/WduOnQPfBPa9rwt27Kzw==}
     peerDependencies:
       react: 19.3.1
 
@@ -11443,7 +11443,7 @@ snapshots:
     dependencies:
       '@formatjs/fast-memoize': 3.1.8
 
-  '@haklex/cm-editor@0.72.0':
+  '@haklex/cm-editor@0.73.1':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/language-data': 6.5.2
@@ -11451,31 +11451,31 @@ snapshots:
       '@codemirror/theme-one-dark': 6.1.3
       '@codemirror/view': 6.43.15
 
-  '@haklex/rich-compose@0.72.0(aa0dbfe9403af9ad42208d00f8d9847f)':
+  '@haklex/rich-compose@0.73.1(716de91be447cfd0db874bbdcdc201c9)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-ext-chart': 0.72.0(b00452ce779cefa4bb2c7a6f8fb87a81)
-      '@haklex/rich-ext-chat': 0.72.0(f7b462ca0f3bac79d106f76b05ae392a)
-      '@haklex/rich-ext-code-snippet': 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
-      '@haklex/rich-ext-embed': 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
-      '@haklex/rich-ext-gallery': 0.72.0(2b0d2b2e643a6a9782c49b4b169a4431)
-      '@haklex/rich-ext-nested-doc': 0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)
-      '@haklex/rich-ext-poll': 0.72.0(2d165458bf36415bf54903e0eea682d5)
-      '@haklex/rich-ext-steps': 0.72.0(963d72974875152d33b7ccc5778c237b)
-      '@haklex/rich-ext-whiteboard': 0.72.0(d119108216219658e1896adf691013b8)
-      '@haklex/rich-plugin-slash-menu': 0.72.0(5fd97c668b112cc5d6a892e1b9a5e426)
-      '@haklex/rich-renderer-alert': 0.72.0(d9590eb067b5f2c78f606da377c3938a)
-      '@haklex/rich-renderer-banner': 0.72.0(d9590eb067b5f2c78f606da377c3938a)
-      '@haklex/rich-renderer-codeblock': 0.72.0(d9590eb067b5f2c78f606da377c3938a)
-      '@haklex/rich-renderer-file': 0.72.0(2863ebb110acd382451598c3170ed4b3)
-      '@haklex/rich-renderer-image': 0.72.0(0c0e66b7d13e0756a8a2192dcfc7b4d5)
-      '@haklex/rich-renderer-katex': 0.72.0(05c26156843c09ce8472cd6eeb99b7da)
-      '@haklex/rich-renderer-linkcard': 0.72.0(833921da9754f1e88c628a00ea84e5df)
-      '@haklex/rich-renderer-mention': 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
-      '@haklex/rich-renderer-mermaid': 0.72.0(d9590eb067b5f2c78f606da377c3938a)
-      '@haklex/rich-renderer-ruby': 0.72.0(a3a9654a21ee6061c271d7fb17926216)
-      '@haklex/rich-renderer-video': 0.72.0(2863ebb110acd382451598c3170ed4b3)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-ext-chart': 0.73.1(58c7b906f451470c7b43bc5735d60588)
+      '@haklex/rich-ext-chat': 0.73.1(6956a02890c4fe30cb877dac93b7cccf)
+      '@haklex/rich-ext-code-snippet': 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
+      '@haklex/rich-ext-embed': 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
+      '@haklex/rich-ext-gallery': 0.73.1(91a9179d4b841743b4e8ce43a2c82038)
+      '@haklex/rich-ext-nested-doc': 0.73.1(bc7a415f15e56b4c43ad3ace2c312310)
+      '@haklex/rich-ext-poll': 0.73.1(2f54d841cde40e3c37983f49f7e6b633)
+      '@haklex/rich-ext-steps': 0.73.1(7f35280430392a1df5a259c2d0601e20)
+      '@haklex/rich-ext-whiteboard': 0.73.1(0d48bee38a89fad1f27c2aedb0f2729e)
+      '@haklex/rich-plugin-slash-menu': 0.73.1(9aca00931a3c539df143deb5f3d5637f)
+      '@haklex/rich-renderer-alert': 0.73.1(060d8c8a4ee65707478374b577165fc4)
+      '@haklex/rich-renderer-banner': 0.73.1(060d8c8a4ee65707478374b577165fc4)
+      '@haklex/rich-renderer-codeblock': 0.73.1(060d8c8a4ee65707478374b577165fc4)
+      '@haklex/rich-renderer-file': 0.73.1(8b3230af520ee669665c3c99e41b590c)
+      '@haklex/rich-renderer-image': 0.73.1(18090f4271ed548e8bc1464d7d7377cc)
+      '@haklex/rich-renderer-katex': 0.73.1(7c3600c33edc1bd8901447161708bf15)
+      '@haklex/rich-renderer-linkcard': 0.73.1(57da9a1c024b19ae8bea05e59cea3c8f)
+      '@haklex/rich-renderer-mention': 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
+      '@haklex/rich-renderer-mermaid': 0.73.1(060d8c8a4ee65707478374b577165fc4)
+      '@haklex/rich-renderer-ruby': 0.73.1(65458e354c5e1b2db2fd4e04bf165182)
+      '@haklex/rich-renderer-video': 0.73.1(8b3230af520ee669665c3c99e41b590c)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/headless': 0.54.0
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
@@ -11483,7 +11483,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@haklex/rich-ext-dynamic': 0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)
+      '@haklex/rich-ext-dynamic': 0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)
     transitivePeerDependencies:
       - '@base-ui/react'
       - '@haklex/rich-editor-ui'
@@ -11500,15 +11500,15 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@haklex/rich-dynamic-protocol@0.72.0(275a683f8a4cdca448940810a4f343e6)':
+  '@haklex/rich-dynamic-protocol@0.73.1(275a683f8a4cdca448940810a4f343e6)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-editor-ui@0.72.0(63f9e0246348c5acb62b61d408c96c6b)':
+  '@haklex/rich-editor-ui@0.73.1(63f9e0246348c5acb62b61d408c96c6b)':
     dependencies:
       '@base-ui/react': 1.9.0(348707cc2a8d83e14448ff023124c8b3)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@pierre/highlights': 0.2.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
@@ -11517,12 +11517,12 @@ snapshots:
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
 
-  '@haklex/rich-editor@0.72.0(9ddd5629541e568fd92a231770a5aeb8)':
+  '@haklex/rich-editor@0.73.1(9ddd5629541e568fd92a231770a5aeb8)':
     dependencies:
       '@base-ui/react': 1.9.0(348707cc2a8d83e14448ff023124c8b3)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-headless': 0.72.0(lexical@0.54.0)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-headless': 0.73.1(lexical@0.54.0)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/code-core': 0.54.0
       '@lexical/extension': 0.54.0
       '@lexical/link': 0.54.0
@@ -11540,11 +11540,11 @@ snapshots:
     optionalDependencies:
       katex: 0.19.1
 
-  '@haklex/rich-ext-chart@0.72.0(b00452ce779cefa4bb2c7a6f8fb87a81)':
+  '@haklex/rich-ext-chart@0.73.1(58c7b906f451470c7b43bc5735d60588)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       '@visx/scale': 4.0.0
       '@visx/shape': 4.0.0(7431b0b80d7630bbc6047d8710598056)
@@ -11555,11 +11555,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@haklex/rich-ext-chat@0.72.0(f7b462ca0f3bac79d106f76b05ae392a)':
+  '@haklex/rich-ext-chat@0.73.1(6956a02890c4fe30cb877dac93b7cccf)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
@@ -11570,7 +11570,7 @@ snapshots:
       - react-dom
       - supports-color
 
-  '@haklex/rich-ext-code-snippet@0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)':
+  '@haklex/rich-ext-code-snippet@0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)':
     dependencies:
       '@codemirror/commands': 6.11.1
       '@codemirror/state': 6.7.6
@@ -11578,12 +11578,12 @@ snapshots:
       '@dnd-kit/core': 6.3.1(275a683f8a4cdca448940810a4f343e6)
       '@dnd-kit/sortable': 10.0.0(8e842f0a7527fc1e9054a3c3df3d5039)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@haklex/cm-editor': 0.72.0
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-headless': 0.72.0(lexical@0.54.0)
-      '@haklex/rich-renderer-codeblock': 0.72.0(d9590eb067b5f2c78f606da377c3938a)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/cm-editor': 0.73.1
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-headless': 0.73.1(lexical@0.54.0)
+      '@haklex/rich-renderer-codeblock': 0.73.1(060d8c8a4ee65707478374b577165fc4)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
@@ -11591,23 +11591,23 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
-  '@haklex/rich-ext-dynamic@0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)':
+  '@haklex/rich-ext-dynamic@0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)':
     dependencies:
-      '@haklex/rich-dynamic-protocol': 0.72.0(275a683f8a4cdca448940810a4f343e6)
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-dynamic-protocol': 0.73.1(275a683f8a4cdca448940810a4f343e6)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-ext-embed@0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)':
+  '@haklex/rich-ext-embed@0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@icons-pack/react-simple-icons': 13.16.0(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
@@ -11616,25 +11616,25 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-tweet: '@innei/react-tweet@4.0.0(275a683f8a4cdca448940810a4f343e6)'
 
-  '@haklex/rich-ext-gallery@0.72.0(2b0d2b2e643a6a9782c49b4b169a4431)':
+  '@haklex/rich-ext-gallery@0.73.1(91a9179d4b841743b4e8ce43a2c82038)':
     dependencies:
       '@dnd-kit/core': 6.3.1(275a683f8a4cdca448940810a4f343e6)
       '@dnd-kit/sortable': 10.0.0(8e842f0a7527fc1e9054a3c3df3d5039)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-intersection-observer: 11.0.1(275a683f8a4cdca448940810a4f343e6)
 
-  '@haklex/rich-ext-nested-doc@0.72.0(2e81b213ffb58e2248e07b0ef1717c7b)':
+  '@haklex/rich-ext-nested-doc@0.73.1(bc7a415f15e56b4c43ad3ace2c312310)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/markdown': 0.54.0
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
@@ -11642,34 +11642,34 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-ext-poll@0.72.0(2d165458bf36415bf54903e0eea682d5)':
+  '@haklex/rich-ext-poll@0.73.1(2f54d841cde40e3c37983f49f7e6b633)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       nanoid: 6.0.2
       react: 19.3.1
 
-  '@haklex/rich-ext-steps@0.72.0(963d72974875152d33b7ccc5778c237b)':
+  '@haklex/rich-ext-steps@0.73.1(7f35280430392a1df5a259c2d0601e20)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       nanoid: 6.0.2
       react: 19.3.1
 
-  '@haklex/rich-ext-whiteboard@0.72.0(d119108216219658e1896adf691013b8)':
+  '@haklex/rich-ext-whiteboard@0.73.1(0d48bee38a89fad1f27c2aedb0f2729e)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-headless': 0.72.0(lexical@0.54.0)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-headless': 0.73.1(lexical@0.54.0)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/link': 0.54.0
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
@@ -11694,7 +11694,7 @@ snapshots:
       '@lexical/table': 0.54.0
       lexical: 0.54.0
 
-  '@haklex/rich-headless@0.72.0(lexical@0.54.0)':
+  '@haklex/rich-headless@0.73.1(lexical@0.54.0)':
     dependencies:
       '@lexical/code-core': 0.54.0
       '@lexical/extension': 0.54.0
@@ -11713,12 +11713,12 @@ snapshots:
     transitivePeerDependencies:
       - canvas
 
-  '@haklex/rich-plugin-slash-menu@0.72.0(5fd97c668b112cc5d6a892e1b9a5e426)':
+  '@haklex/rich-plugin-slash-menu@0.73.1(9aca00931a3c539df143deb5f3d5637f)':
     dependencies:
       '@floating-ui/react-dom': 2.1.9(275a683f8a4cdca448940810a4f343e6)
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       '@lexical/rich-text': 0.54.0
@@ -11729,56 +11729,56 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-alert@0.72.0(d9590eb067b5f2c78f606da377c3938a)':
+  '@haklex/rich-renderer-alert@0.73.1(060d8c8a4ee65707478374b577165fc4)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-banner@0.72.0(d9590eb067b5f2c78f606da377c3938a)':
+  '@haklex/rich-renderer-banner@0.73.1(060d8c8a4ee65707478374b577165fc4)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-codeblock@0.72.0(d9590eb067b5f2c78f606da377c3938a)':
+  '@haklex/rich-renderer-codeblock@0.73.1(060d8c8a4ee65707478374b577165fc4)':
     dependencies:
       '@codemirror/commands': 6.11.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@haklex/cm-editor': 0.72.0
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/cm-editor': 0.73.1
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@iconify-json/material-icon-theme': 1.2.75
       '@iconify/utils': 3.1.7
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-file@0.72.0(2863ebb110acd382451598c3170ed4b3)':
+  '@haklex/rich-renderer-file@0.73.1(8b3230af520ee669665c3c99e41b590c)':
     dependencies:
       '@base-ui/react': 1.9.0(348707cc2a8d83e14448ff023124c8b3)
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-image@0.72.0(0c0e66b7d13e0756a8a2192dcfc7b4d5)':
+  '@haklex/rich-renderer-image@0.73.1(18090f4271ed548e8bc1464d7d7377cc)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       jotai: 3.1.0(7431b0b80d7630bbc6047d8710598056)
       lexical: 0.54.0
@@ -11786,11 +11786,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-katex@0.72.0(05c26156843c09ce8472cd6eeb99b7da)':
+  '@haklex/rich-renderer-katex@0.73.1(7c3600c33edc1bd8901447161708bf15)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
@@ -11799,11 +11799,11 @@ snapshots:
     optionalDependencies:
       katex: 0.19.1
 
-  '@haklex/rich-renderer-linkcard@0.72.0(833921da9754f1e88c628a00ea84e5df)':
+  '@haklex/rich-renderer-linkcard@0.73.1(57da9a1c024b19ae8bea05e59cea3c8f)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/link': 0.54.0
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
@@ -11812,11 +11812,11 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-intersection-observer: 11.0.1(275a683f8a4cdca448940810a4f343e6)
 
-  '@haklex/rich-renderer-mention@0.72.0(8164b385369b3c75df5c1cb0e29e0d8b)':
+  '@haklex/rich-renderer-mention@0.73.1(ab4974269a2fdd25f5b2a384476c6e6e)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@icons-pack/react-simple-icons': 13.16.0(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
@@ -11824,37 +11824,37 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-mermaid@0.72.0(d9590eb067b5f2c78f606da377c3938a)':
+  '@haklex/rich-renderer-mermaid@0.73.1(060d8c8a4ee65707478374b577165fc4)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       pele: 1.7.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-zoom-pan-pinch: 4.2.0(275a683f8a4cdca448940810a4f343e6)
 
-  '@haklex/rich-renderer-ruby@0.72.0(a3a9654a21ee6061c271d7fb17926216)':
+  '@haklex/rich-renderer-ruby@0.73.1(65458e354c5e1b2db2fd4e04bf165182)':
     dependencies:
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-video@0.72.0(2863ebb110acd382451598c3170ed4b3)':
+  '@haklex/rich-renderer-video@0.73.1(8b3230af520ee669665c3c99e41b590c)':
     dependencies:
       '@base-ui/react': 1.9.0(348707cc2a8d83e14448ff023124c8b3)
-      '@haklex/rich-editor': 0.72.0(9ddd5629541e568fd92a231770a5aeb8)
-      '@haklex/rich-editor-ui': 0.72.0(63f9e0246348c5acb62b61d408c96c6b)
-      '@haklex/rich-style-token': 0.72.0(react@19.3.1)
+      '@haklex/rich-editor': 0.73.1(9ddd5629541e568fd92a231770a5aeb8)
+      '@haklex/rich-editor-ui': 0.73.1(63f9e0246348c5acb62b61d408c96c6b)
+      '@haklex/rich-style-token': 0.73.1(react@19.3.1)
       '@lexical/react': 0.54.0(275a683f8a4cdca448940810a4f343e6)
       lexical: 0.54.0
       lucide-react: 1.88.0(7431b0b80d7630bbc6047d8710598056)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-style-token@0.72.0(react@19.3.1)':
+  '@haklex/rich-style-token@0.73.1(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
