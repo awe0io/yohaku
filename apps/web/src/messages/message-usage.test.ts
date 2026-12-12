@@ -145,6 +145,12 @@ const dynamicKeyAllowlist = {
     'activity_media_paused',
     'nav_dropdown_online',
     'nav_dropdown_quiet',
+    'status_duration_30m',
+    'status_duration_1h',
+    'status_duration_4h',
+    'status_duration_eod',
+    'status_duration_1d',
+    'status_duration_1w',
   ],
   error: ['500_title'],
   home: [

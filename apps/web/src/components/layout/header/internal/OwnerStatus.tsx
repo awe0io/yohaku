@@ -1,30 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
-import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useIsOwnerLogged } from '~/atoms/hooks/owner'
 import { setOwnerStatus, useOwnerStatus } from '~/atoms/hooks/status'
 import type { OwnerStatus as TOwnerStatus } from '~/atoms/status'
-import { StyledButton } from '~/components/ui/button'
 import { FloatPopover } from '~/components/ui/float-popover'
-import type { FormContextType, InputFieldProps } from '~/components/ui/form'
-import { Form, FormInput } from '~/components/ui/form'
-import { useCurrentModal, useModalStack } from '~/components/ui/modal'
-import { Select } from '~/components/ui/select'
+import { useModalStack } from '~/components/ui/modal'
 import { usePageIsActive } from '~/hooks/common/use-is-active'
 import { stopPropagation } from '~/lib/dom'
 import { apiClient } from '~/lib/request'
-import { toast } from '~/lib/toast'
 
-const EmojiPicker = dynamic(
-  () =>
-    import('~/components/modules/shared/EmojiPicker').then(
-      (mod) => mod.EmojiPicker,
-    ),
-  { loading: () => <div className="h-[400px] w-[400px]" /> },
-)
+import { OwnerStatusModalContent } from './OwnerStatusModal'
 
 export const OwnerStatus = ({ compact = false }: { compact?: boolean }) => {
   const t = useTranslations('common')
@@ -72,7 +60,7 @@ export const OwnerStatus = ({ compact = false }: { compact?: boolean }) => {
               e.stopPropagation()
               present({
                 title: t('status_set'),
-                content: SettingStatusModalContent,
+                content: OwnerStatusModalContent,
               })
             }
           : stopPropagation
@@ -101,15 +89,15 @@ export const OwnerStatus = ({ compact = false }: { compact?: boolean }) => {
       triggerElement={triggerElement}
       type="tooltip"
     >
-      <div className="flex flex-col gap-1 text-copy-16">
+      <div className="flex flex-col gap-0.5">
         {ownerStatus && (
           <>
-            <p className="font-bold">
+            <p className="font-medium text-neutral-9">
               {t('status_current')}
               {ownerStatus?.emoji} {ownerStatus?.desc}
             </p>
             {!!ownerStatus.untilAt && (
-              <p className="text-copy-13 text-neutral-7">
+              <p className="text-neutral-7">
                 {t('status_until')} {formatDatetime(ownerStatus.untilAt)}
               </p>
             )}
@@ -129,152 +117,4 @@ const formatDatetime = (ts: number) => {
   }
 
   return date.toLocaleTimeString()
-}
-
-const SettingStatusModalContent = () => {
-  const t = useTranslations('common')
-  const ownerStatus = useOwnerStatus()
-  const inputs = [
-    {
-      name: 'emoji',
-      placeholder: 'Emoji *',
-      defaultValue: ownerStatus?.emoji,
-      rules: [
-        {
-          validator: (value: string) => !!value,
-          message: t('status_emoji_required'),
-        },
-      ],
-    },
-    {
-      name: 'desc',
-      placeholder: t('status_desc_placeholder'),
-      defaultValue: ownerStatus?.desc,
-      rules: [
-        {
-          validator: (value: string) => !!value,
-          message: t('status_desc_required'),
-        },
-      ],
-    },
-    {
-      name: 'ttl',
-      placeholder: t('status_duration_placeholder'),
-      type: 'number',
-      defaultValue: 1,
-      rules: [
-        {
-          validator: (value: string) => !Number.isNaN(Number(value)),
-          message: t('status_duration_number'),
-        },
-      ],
-      transform(value) {
-        return +value
-      },
-    },
-  ] as InputFieldProps[]
-  const formRef = useRef<FormContextType>(null)
-  const { dismiss } = useCurrentModal()
-  const [isLoading, setIsLoading] = useState(false)
-  const [timeType, setTimeType] = useState<'m' | 's' | 'h' | 'd'>('m')
-
-  const handleSubmit = useCallback(async () => {
-    if (!formRef.current) return
-    const currentValues = formRef.current.getCurrentValues()
-    setIsLoading(true)
-
-    await apiClient.serverless.proxy.shiro.status
-      .post({
-        data: {
-          ...currentValues,
-          ttl:
-            currentValues.ttl *
-            {
-              m: 60,
-              s: 1,
-              h: 60 * 60,
-              d: 60 * 60 * 24,
-            }[timeType],
-        },
-      })
-      .finally(() => {
-        setIsLoading(false)
-      })
-    toast.success(t('status_set_success'))
-
-    dismiss()
-  }, [dismiss, timeType, t])
-
-  const handleReset = useCallback(async () => {
-    setIsLoading(true)
-    await apiClient.serverless.proxy.shiro.status.delete().finally(() => {
-      setIsLoading(false)
-    })
-    toast.success(t('status_set_success'))
-
-    dismiss()
-  }, [dismiss, t])
-
-  const wrapperRef = useRef<HTMLDivElement>(null)
-
-  return (
-    <Form className="flex flex-col gap-2" ref={formRef} onSubmit={handleSubmit}>
-      <div className="relative flex flex-col gap-1" ref={wrapperRef}>
-        <FormInput {...inputs[0]} />
-        <FloatPopover
-          headless
-          mobileAsSheet
-          popoverWrapperClassNames="z-[999]"
-          trigger="click"
-          triggerElement={
-            <div
-              className="center absolute right-2 top-3 flex"
-              role="button"
-              tabIndex={0}
-            >
-              <i className="i-mingcute-emoji-line" />
-              <span className="sr-only">{t('emoji_label')}</span>
-            </div>
-          }
-        >
-          <EmojiPicker
-            onEmojiSelect={(val) => {
-              formRef.current?.setValue('emoji', val)
-            }}
-          />
-        </FloatPopover>
-      </div>
-      {inputs.slice(1, -1).map((input) => (
-        <FormInput key={input.name} {...input} />
-      ))}
-
-      <div className="mb-4 flex gap-2">
-        <FormInput {...(inputs.at(-1) as InputFieldProps)} />
-        <Select
-          value={timeType}
-          values={[
-            { label: t('time_minute'), value: 'm' },
-            { label: t('time_second'), value: 's' },
-            { label: t('time_hour'), value: 'h' },
-            { label: t('time_day'), value: 'd' },
-          ]}
-          onChange={setTimeType}
-        />
-      </div>
-
-      <div className="center flex w-full gap-2">
-        <StyledButton
-          className="rounded-md"
-          isLoading={isLoading}
-          variant="secondary"
-          onClick={handleReset}
-        >
-          {t('actions_reset')}
-        </StyledButton>
-        <StyledButton isLoading={isLoading} type="submit" variant="primary">
-          {t('actions_submit')}
-        </StyledButton>
-      </div>
-    </Form>
-  )
 }

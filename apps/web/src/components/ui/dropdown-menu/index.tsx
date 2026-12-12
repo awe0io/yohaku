@@ -90,8 +90,10 @@ const DropdownMenuContent = ({
   alignOffset,
 
   positionMethod,
+  positionerClassName,
   ...props
 }: React.ComponentPropsWithoutRef<typeof MenuPrimitive.Popup> & {
+  positionerClassName?: string
   sideOffset?: React.ComponentPropsWithoutRef<
     typeof MenuPrimitive.Positioner
   >['sideOffset']
@@ -115,7 +117,7 @@ const DropdownMenuContent = ({
     <MenuPrimitive.Positioner
       align={align}
       alignOffset={alignOffset}
-      className="z-50"
+      className={cn('z-50', positionerClassName)}
       positionMethod={positionMethod}
       side={side}
       sideOffset={sideOffset}

@@ -14,6 +14,7 @@ import * as React from 'react'
 import {
   createContext,
   createElement,
+  use,
   useCallback,
   useEffect,
   useMemo,
@@ -98,7 +99,9 @@ type FloatPopoverProps<T> = PropsWithChildren<{
 
 const PopoverActionContext = createContext<{
   close: () => void
-}>(null!)
+} | null>(null)
+
+export const useFloatPopoverAction = () => use(PopoverActionContext)
 const RealFloatPopover = function FloatPopover<T extends {}>(
   props: FloatPopoverProps<T>,
 ) {
